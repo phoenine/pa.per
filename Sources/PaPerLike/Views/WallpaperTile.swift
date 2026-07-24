@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct WallpaperTile: View {
@@ -10,20 +11,7 @@ struct WallpaperTile: View {
 
     var body: some View {
         ZStack {
-            AsyncImage(url: wallpaper.displayURL) { phase in
-                switch phase {
-                case .success(let image):
-                    image
-                        .resizable()
-                        .scaledToFill()
-                case .failure:
-                    Color.gray.overlay(Image(systemName: "exclamationmark.triangle"))
-                case .empty:
-                    Color.black.opacity(0.18).overlay(ProgressView())
-                @unknown default:
-                    Color.gray
-                }
-            }
+            WallpaperPreviewImage(url: wallpaper.displayURL)
             .frame(width: AppMetrics.panelWidth, height: 160)
             .clipped()
 
@@ -108,6 +96,61 @@ struct WallpaperTile: View {
         .contextMenu {
             Button(strings.setDesktop, action: setAllDesktops)
             Button(strings.setCurrentDesktop, action: setCurrentDesktop)
+        }
+    }
+}
+
+private struct WallpaperPreviewImage: View {
+    let url: URL?
+    @State private var image: NSImage?
+    @State private var didFail = false
+
+    var body: some View {
+        ZStack {
+            if let image {
+                Image(nsImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else if didFail {
+                Color.gray.overlay(Image(systemName: "exclamationmark.triangle"))
+            } else {
+                Color.black.opacity(0.18).overlay(ProgressView())
+            }
+        }
+        .task(id: url) {
+            await loadImage()
+        }
+    }
+
+    @MainActor
+    private func loadImage() async {
+        image = nil
+        didFail = false
+
+        guard let url else {
+            didFail = true
+            return
+        }
+
+        do {
+            let loadedImage: NSImage?
+            if url.isFileURL {
+                loadedImage = NSImage(contentsOf: url)
+            } else {
+                let (data, response) = try await URLSession.shared.data(from: url)
+                if let httpResponse = response as? HTTPURLResponse,
+                   !(200..<300).contains(httpResponse.statusCode) {
+                    throw URLError(.badServerResponse)
+                }
+                loadedImage = NSImage(data: data)
+            }
+
+            guard let loadedImage else {
+                throw CocoaError(.fileReadCorruptFile)
+            }
+            image = loadedImage
+        } catch {
+            didFail = true
         }
     }
 }
