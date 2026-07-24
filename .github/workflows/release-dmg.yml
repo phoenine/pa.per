@@ -41,12 +41,16 @@ jobs:
             echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Create GitHub Release
+      - name: Publish GitHub Release asset
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ steps.release.outputs.tag }}" \
-            .build/pa.per.dmg \
-            --title "pa.per ${{ steps.release.outputs.tag }}" \
-            --notes "Apple Silicon DMG build for pa.per." \
-            --verify-tag
+          tag="${{ steps.release.outputs.tag }}"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" \
+              --title "pa.per $tag" \
+              --notes "Apple Silicon DMG build for pa.per." \
+              --verify-tag
+          fi
+
+          gh release upload "$tag" .build/pa.per.dmg --clobber
