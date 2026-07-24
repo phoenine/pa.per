@@ -2,10 +2,10 @@ import SwiftUI
 
 struct WallpaperTile: View {
     let wallpaper: Wallpaper
+    let isHovered: Bool
     let setAllDesktops: () -> Void
     let setCurrentDesktop: () -> Void
     @State private var showingSetMenu = false
-    @State private var isHovering = false
 
     var body: some View {
         ZStack {
@@ -26,7 +26,7 @@ struct WallpaperTile: View {
             .frame(width: AppMetrics.panelWidth, height: 160)
             .clipped()
 
-            if isHovering || showingSetMenu {
+            if isHovered || showingSetMenu {
                 VStack {
                     HStack {
                         Spacer()
@@ -53,7 +53,7 @@ struct WallpaperTile: View {
                 }
             }
 
-            if isHovering || showingSetMenu {
+            if isHovered || showingSetMenu {
                 if showingSetMenu {
                     VStack(spacing: 0) {
                         WallpaperActionRow(title: "设为桌面", systemName: "display") {
@@ -98,8 +98,8 @@ struct WallpaperTile: View {
             }
         }
         .frame(width: AppMetrics.panelWidth, height: 160)
-        .onHover { hovering in
-            isHovering = hovering
+        .contentShape(Rectangle())
+        .onChange(of: isHovered) { hovering in
             if !hovering {
                 showingSetMenu = false
             }

@@ -3,16 +3,23 @@ import SwiftUI
 struct WallpaperList: View {
     let wallpapers: [Wallpaper]
     @ObservedObject var store: WallpaperStore
+    @State private var hoveredWallpaperID: Wallpaper.ID?
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
-            LazyVStack(spacing: 0) {
+            VStack(spacing: 0) {
                 ForEach(wallpapers) { wallpaper in
                     WallpaperTile(
                         wallpaper: wallpaper,
+                        isHovered: hoveredWallpaperID == wallpaper.id,
                         setAllDesktops: { store.setDesktopImage(wallpaper, allDesktops: true) },
                         setCurrentDesktop: { store.setDesktopImage(wallpaper, allDesktops: false) }
                     )
+                    .id(wallpaper.id)
+                    .contentShape(Rectangle())
+                    .onHover { hovering in
+                        hoveredWallpaperID = hovering ? wallpaper.id : nil
+                    }
                     .onAppear {
                         store.loadMoreDiscoverWallpapersIfNeeded(current: wallpaper)
                     }
