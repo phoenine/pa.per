@@ -18,7 +18,10 @@ struct SettingsView: View {
                     }
 
                     ChevronRow(title: "随机换壁纸", checked: $store.randomWallpaper, expanded: $randomExpanded) {
-                        CheckRow(title: "每次唤醒时自动切换", isOn: $store.randomWallpaper)
+                        Divider().background(Color.white.opacity(0.12))
+                        CheckRow(title: "置顶随机壁纸", isOn: $store.pinnedRandomWallpaper)
+                        CheckRow(title: "只使用我的壁纸库图片", isOn: $store.randomOnlyLocalLibrary)
+                        RandomFrequencyPicker(selection: $store.randomFrequency)
                     }
 
                     SettingsCard {
@@ -109,6 +112,42 @@ struct SettingsView: View {
             .frame(height: 46)
             .background(Color.black.opacity(0.14))
         }
+    }
+}
+
+private struct RandomFrequencyPicker: View {
+    @Binding var selection: RandomWallpaperFrequency
+
+    var body: some View {
+        Menu {
+            ForEach(RandomWallpaperFrequency.allCases) { frequency in
+                Button(frequency.rawValue) {
+                    selection = frequency
+                }
+            }
+        } label: {
+            HStack {
+                Text(selection.rawValue)
+                    .font(AppFont.lexend(12, weight: .bold))
+                    .foregroundStyle(.white.opacity(0.88))
+                    .lineLimit(1)
+                Spacer()
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 8, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 17, height: 17)
+                    .background(Palette.blue)
+                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+            }
+            .padding(.leading, 8)
+            .padding(.trailing, 4)
+            .frame(maxWidth: .infinity)
+            .frame(height: 22)
+            .background(Color.white.opacity(0.20))
+            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
     }
 }
 

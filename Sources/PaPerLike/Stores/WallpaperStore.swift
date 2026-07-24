@@ -9,9 +9,33 @@ private enum WallpaperStoreDefaults {
     static let hideLiuHaiScreen = "hideLiuHaiScreen"
     static let builtInScreenOnly = "builtInScreenOnly"
     static let randomWallpaper = "randomWallpaper"
+    static let pinnedRandomWallpaper = "pinnedRandomWallpaper"
+    static let randomOnlyLocalLibrary = "randomOnlyLocalLibrary"
+    static let randomFrequency = "randomFrequency"
+    static let lastRandomWallpaperID = "lastRandomWallpaperID"
+    static let lastRandomChangeDate = "lastRandomChangeDate"
     static let syncAllDesktops = "syncAllDesktops"
     static let launchAtLogin = "launchAtLogin"
     static let language = "language"
+}
+
+enum RandomWallpaperFrequency: String, CaseIterable, Identifiable {
+    case everyWake = "每次唤醒时更换"
+    case hourly = "每小时更换一次"
+    case daily = "每天更换一次"
+
+    var id: String { rawValue }
+
+    var interval: TimeInterval? {
+        switch self {
+        case .everyWake:
+            return nil
+        case .hourly:
+            return 60 * 60
+        case .daily:
+            return 24 * 60 * 60
+        }
+    }
 }
 
 @MainActor
@@ -37,7 +61,22 @@ final class WallpaperStore: ObservableObject {
         didSet { UserDefaults.standard.set(builtInScreenOnly, forKey: WallpaperStoreDefaults.builtInScreenOnly) }
     }
     @Published var randomWallpaper = UserDefaults.standard.object(forKey: WallpaperStoreDefaults.randomWallpaper) as? Bool ?? false {
-        didSet { UserDefaults.standard.set(randomWallpaper, forKey: WallpaperStoreDefaults.randomWallpaper) }
+        didSet {
+            UserDefaults.standard.set(randomWallpaper, forKey: WallpaperStoreDefaults.randomWallpaper)
+            updateRandomWallpaperScheduler()
+        }
+    }
+    @Published var pinnedRandomWallpaper = UserDefaults.standard.object(forKey: WallpaperStoreDefaults.pinnedRandomWallpaper) as? Bool ?? true {
+        didSet { UserDefaults.standard.set(pinnedRandomWallpaper, forKey: WallpaperStoreDefaults.pinnedRandomWallpaper) }
+    }
+    @Published var randomOnlyLocalLibrary = UserDefaults.standard.object(forKey: WallpaperStoreDefaults.randomOnlyLocalLibrary) as? Bool ?? false {
+        didSet { UserDefaults.standard.set(randomOnlyLocalLibrary, forKey: WallpaperStoreDefaults.randomOnlyLocalLibrary) }
+    }
+    @Published var randomFrequency = WallpaperStore.loadRandomFrequency() {
+        didSet {
+            UserDefaults.standard.set(randomFrequency.rawValue, forKey: WallpaperStoreDefaults.randomFrequency)
+            updateRandomWallpaperScheduler()
+        }
     }
     @Published var syncAllDesktops = UserDefaults.standard.object(forKey: WallpaperStoreDefaults.syncAllDesktops) as? Bool ?? true {
         didSet { UserDefaults.standard.set(syncAllDesktops, forKey: WallpaperStoreDefaults.syncAllDesktops) }
@@ -65,6 +104,7 @@ final class WallpaperStore: ObservableObject {
     private let wallpaperService: WallpaperService
     private let fallbackWallpaperService: WallpaperService
     private let desktopManager: DesktopWallpaperManager
+    private let randomScheduler = RandomWallpaperScheduler()
     private let pageSize = 30
     private var nextCursorBySection: [AppSection: String] = [:]
     private var hasMoreBySection: [AppSection: Bool] = Dictionary(
@@ -91,6 +131,7 @@ final class WallpaperStore: ObservableObject {
         Task {
             await ensureRemoteWallpapersLoaded(for: selectedSection)
         }
+        updateRandomWallpaperScheduler()
     }
 
     static var defaultStorageFolder: URL {
@@ -170,6 +211,20 @@ final class WallpaperStore: ObservableObject {
         Task {
             await reloadSection(section, using: wallpaperService, force: true)
         }
+    }
+
+    func setRandomWallpaper(force: Bool = false) {
+        guard force || isRandomWallpaperDue else { return }
+
+        let candidates = randomWallpaperCandidates()
+        guard let wallpaper = candidates.randomElement() else {
+            statusText = randomOnlyLocalLibrary ? "壁纸库为空，无法随机换壁纸" : "暂无可随机壁纸"
+            return
+        }
+
+        UserDefaults.standard.set(wallpaper.id, forKey: WallpaperStoreDefaults.lastRandomWallpaperID)
+        UserDefaults.standard.set(Date(), forKey: WallpaperStoreDefaults.lastRandomChangeDate)
+        setDesktopImage(wallpaper)
     }
 
     func loadMoreDiscoverWallpapersIfNeeded(current wallpaper: Wallpaper) {
@@ -347,12 +402,50 @@ final class WallpaperStore: ObservableObject {
         }
     }
 
+    private var isRandomWallpaperDue: Bool {
+        guard let interval = randomFrequency.interval else { return true }
+        guard let lastDate = UserDefaults.standard.object(forKey: WallpaperStoreDefaults.lastRandomChangeDate) as? Date else {
+            return true
+        }
+        return Date().timeIntervalSince(lastDate) >= interval
+    }
+
+    private func randomWallpaperCandidates() -> [Wallpaper] {
+        let localCandidates = storageWallpapers
+        let remoteCandidates = pinnedRandomWallpaper
+            ? wallpapers.filter { $0.section == .discover }
+            : visibleWallpapers
+        let sourceCandidates = randomOnlyLocalLibrary ? localCandidates : localCandidates + remoteCandidates
+        let lastID = UserDefaults.standard.string(forKey: WallpaperStoreDefaults.lastRandomWallpaperID)
+        let nonRepeatingCandidates = sourceCandidates.filter { $0.id != lastID }
+        return nonRepeatingCandidates.isEmpty ? sourceCandidates : nonRepeatingCandidates
+    }
+
+    private func updateRandomWallpaperScheduler() {
+        guard randomWallpaper else {
+            randomScheduler.stop()
+            return
+        }
+
+        randomScheduler.start(frequency: randomFrequency) { [weak self] in
+            self?.setRandomWallpaper()
+        }
+    }
+
     private static func loadStorageFolder() -> URL {
         guard let path = UserDefaults.standard.string(forKey: WallpaperStoreDefaults.storageFolderPath),
               !path.isEmpty else {
             return defaultStorageFolder
         }
         return URL(fileURLWithPath: path, isDirectory: true)
+    }
+
+    private static func loadRandomFrequency() -> RandomWallpaperFrequency {
+        guard let rawValue = UserDefaults.standard.string(forKey: WallpaperStoreDefaults.randomFrequency),
+              let frequency = RandomWallpaperFrequency(rawValue: rawValue) else {
+            return .daily
+        }
+        return frequency
     }
 
     private static func loadLocalWallpapers() -> [Wallpaper] {

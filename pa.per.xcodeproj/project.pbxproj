@@ -33,6 +33,7 @@
 		010000000000000000000118 /* UnsplashConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000001A /* UnsplashConfiguration.swift */; };
 		010000000000000000000119 /* UnsplashWallpaperProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000001B /* UnsplashWallpaperProvider.swift */; };
 		01000000000000000000011A /* PaperGraphQLWallpaperProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000001D /* PaperGraphQLWallpaperProvider.swift */; };
+		01000000000000000000011B /* RandomWallpaperScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000001E /* RandomWallpaperScheduler.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -79,6 +80,7 @@
 		01000000000000000000001B /* UnsplashWallpaperProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnsplashWallpaperProvider.swift; sourceTree = "<group>"; };
 		01000000000000000000001C /* Unsplash.example.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Unsplash.example.json; sourceTree = "<group>"; };
 		01000000000000000000001D /* PaperGraphQLWallpaperProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperGraphQLWallpaperProvider.swift; sourceTree = "<group>"; };
+		01000000000000000000001E /* RandomWallpaperScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RandomWallpaperScheduler.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -145,6 +147,7 @@
 				01000000000000000000001D /* PaperGraphQLWallpaperProvider.swift */,
 				01000000000000000000001A /* UnsplashConfiguration.swift */,
 				01000000000000000000001B /* UnsplashWallpaperProvider.swift */,
+				01000000000000000000001E /* RandomWallpaperScheduler.swift */,
 				01000000000000000000000B /* WallpaperProvider.swift */,
 				01000000000000000000000C /* WallpaperService.swift */,
 			);
@@ -315,6 +318,7 @@
 				01000000000000000000011A /* PaperGraphQLWallpaperProvider.swift in Sources */,
 				010000000000000000000118 /* UnsplashConfiguration.swift in Sources */,
 				010000000000000000000119 /* UnsplashWallpaperProvider.swift in Sources */,
+				01000000000000000000011B /* RandomWallpaperScheduler.swift in Sources */,
 				01000000000000000000010B /* WallpaperProvider.swift in Sources */,
 				01000000000000000000010C /* WallpaperService.swift in Sources */,
 				01000000000000000000010D /* WallpaperStore.swift in Sources */,
