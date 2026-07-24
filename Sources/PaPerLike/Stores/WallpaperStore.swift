@@ -19,10 +19,13 @@ final class WallpaperStore: ObservableObject {
     @Published var isDiscoverLoading = false
 
     private let wallpaperService: WallpaperService
+    private let fallbackWallpaperService: WallpaperService
     private let desktopManager: DesktopWallpaperManager
-    private let discoverPageSize = 10
-    private var discoverNextCursor: String?
-    private var discoverHasMore = true
+    private let pageSize = 30
+    private var nextCursorBySection: [AppSection: String] = [:]
+    private var hasMoreBySection: [AppSection: Bool] = Dictionary(
+        uniqueKeysWithValues: AppSection.allCases.map { ($0, true) }
+    )
 
     enum Screen {
         case feed
@@ -35,9 +38,10 @@ final class WallpaperStore: ObservableObject {
         desktopManager: DesktopWallpaperManager = DesktopWallpaperManager()
     ) {
         self.wallpaperService = wallpaperService
+        self.fallbackWallpaperService = WallpaperService(provider: WallpaperService.makeFallbackProvider())
         self.desktopManager = desktopManager
         Task {
-            await reloadDiscoverWallpapers()
+            await reloadRemoteWallpapers()
         }
     }
 
@@ -96,59 +100,74 @@ final class WallpaperStore: ObservableObject {
 
     func refreshDiscoverWallpapers() {
         Task {
-            await reloadDiscoverWallpapers()
+            await reloadRemoteWallpapers()
         }
     }
 
     func loadMoreDiscoverWallpapersIfNeeded(current wallpaper: Wallpaper) {
-        guard selectedSection == .discover,
-              wallpaperService.provider.source == .unsplash,
-              discoverHasMore,
+        let section = selectedSection
+        guard wallpaper.section == section,
+              wallpaperService.provider.source != .staticSample,
+              hasMoreBySection[section] == true,
               !isDiscoverLoading else {
             return
         }
 
-        let discoverWallpapers = wallpapers.filter { $0.section == .discover }
-        guard let index = discoverWallpapers.firstIndex(where: { $0.id == wallpaper.id }),
-              index >= 7 else {
+        let sectionWallpapers = wallpapers.filter { $0.section == section }
+        guard let index = sectionWallpapers.firstIndex(where: { $0.id == wallpaper.id }),
+              index >= max(sectionWallpapers.count - 8, 0) else {
             return
         }
 
         Task {
-            await loadNextDiscoverPage()
+            await loadNextPage(for: section)
         }
     }
 
-    private func reloadDiscoverWallpapers() async {
-        guard wallpaperService.provider.source == .unsplash else { return }
+    private func reloadRemoteWallpapers() async {
+        guard wallpaperService.provider.source != .staticSample else { return }
         guard !isDiscoverLoading else { return }
 
-        do {
-            isDiscoverLoading = true
-            discoverNextCursor = nil
-            discoverHasMore = true
-            let page = try await wallpaperService.fetchWallpaperPage(
-                section: .discover,
-                cursor: nil,
-                pageSize: discoverPageSize
-            )
+        isDiscoverLoading = true
+        nextCursorBySection.removeAll()
+        hasMoreBySection = Dictionary(uniqueKeysWithValues: AppSection.allCases.map { ($0, true) })
 
-            if !page.items.isEmpty {
-                replaceDiscoverWallpapers(with: page.items, appending: false)
-                discoverNextCursor = page.nextCursor
-                discoverHasMore = page.hasMore
-                statusText = "已加载 Unsplash 发现壁纸"
+        var loadedAnyRemoteSection = false
+        for section in AppSection.allCases {
+            if await reloadSection(section, using: wallpaperService) {
+                loadedAnyRemoteSection = true
+            } else {
+                _ = await reloadSection(section, using: fallbackWallpaperService)
             }
-        } catch {
-            statusText = "Unsplash 加载失败，已使用本地样例"
         }
 
+        statusText = loadedAnyRemoteSection ? "已加载 paper.nsns.in 壁纸" : "远程加载失败，已使用本地样例"
         isDiscoverLoading = false
     }
 
-    private func loadNextDiscoverPage() async {
-        guard let cursor = discoverNextCursor,
-              wallpaperService.provider.source == .unsplash,
+    private func reloadSection(_ section: AppSection, using service: WallpaperService) async -> Bool {
+        do {
+            let page = try await service.fetchWallpaperPage(
+                section: section,
+                cursor: nil,
+                pageSize: pageSize
+            )
+
+            if !page.items.isEmpty {
+                replaceWallpapers(in: section, with: page.items, appending: false)
+                nextCursorBySection[section] = page.nextCursor
+                hasMoreBySection[section] = page.hasMore
+                return true
+            }
+        } catch {
+            return false
+        }
+        return false
+    }
+
+    private func loadNextPage(for section: AppSection) async {
+        guard let cursor = nextCursorBySection[section],
+              wallpaperService.provider.source != .staticSample,
               !isDiscoverLoading else {
             return
         }
@@ -156,17 +175,17 @@ final class WallpaperStore: ObservableObject {
         do {
             isDiscoverLoading = true
             let page = try await wallpaperService.fetchWallpaperPage(
-                section: .discover,
+                section: section,
                 cursor: cursor,
-                pageSize: discoverPageSize
+                pageSize: pageSize
             )
 
             if !page.items.isEmpty {
-                replaceDiscoverWallpapers(with: page.items, appending: true)
-                discoverNextCursor = page.nextCursor
-                discoverHasMore = page.hasMore
+                replaceWallpapers(in: section, with: page.items, appending: true)
+                nextCursorBySection[section] = page.nextCursor
+                hasMoreBySection[section] = page.hasMore
             } else {
-                discoverHasMore = false
+                hasMoreBySection[section] = false
             }
         } catch {
             statusText = "加载更多失败：\(error.localizedDescription)"
@@ -175,11 +194,11 @@ final class WallpaperStore: ObservableObject {
         isDiscoverLoading = false
     }
 
-    private func replaceDiscoverWallpapers(with discoverItems: [Wallpaper], appending: Bool) {
-        let nonDiscover = wallpapers.filter { $0.section != .discover }
-        let existingDiscover = appending ? wallpapers.filter { $0.section == .discover } : []
-        let existingIDs = Set(existingDiscover.map(\.id))
-        let deduplicatedItems = discoverItems.filter { !existingIDs.contains($0.id) }
-        wallpapers = existingDiscover + deduplicatedItems + nonDiscover
+    private func replaceWallpapers(in section: AppSection, with sectionItems: [Wallpaper], appending: Bool) {
+        let otherSections = wallpapers.filter { $0.section != section }
+        let existingSectionItems = appending ? wallpapers.filter { $0.section == section } : []
+        let existingIDs = Set(existingSectionItems.map(\.id))
+        let deduplicatedItems = sectionItems.filter { !existingIDs.contains($0.id) }
+        wallpapers = existingSectionItems + deduplicatedItems + otherSections
     }
 }

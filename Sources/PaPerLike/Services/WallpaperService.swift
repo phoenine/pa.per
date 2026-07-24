@@ -18,6 +18,10 @@ struct WallpaperService {
     }
 
     private static func makeDefaultProvider() -> WallpaperProvider {
+        PaperGraphQLWallpaperProvider()
+    }
+
+    static func makeFallbackProvider() -> WallpaperProvider {
         if let configuration = UnsplashConfiguration.load() {
             return UnsplashWallpaperProvider(configuration: configuration)
         }
