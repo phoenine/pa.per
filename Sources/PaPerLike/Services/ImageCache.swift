@@ -1,4 +1,5 @@
 import AppKit
+import CryptoKit
 import Foundation
 
 struct ImageCache {
@@ -15,7 +16,7 @@ struct ImageCache {
             throw CocoaError(.fileNoSuchFile)
         }
 
-        let targetURL = storageFolder.appendingPathComponent("\(wallpaper.id).jpg")
+        let targetURL = storageFolder.appendingPathComponent("\(cacheKey(for: wallpaper)).jpg")
         if FileManager.default.fileExists(atPath: targetURL.path) {
             return targetURL
         }
@@ -36,5 +37,11 @@ struct ImageCache {
 
         try FileManager.default.moveItem(at: downloadURL, to: targetURL)
         return targetURL
+    }
+
+    private func cacheKey(for wallpaper: Wallpaper) -> String {
+        let rawKey = "\(wallpaper.source.rawValue):\(wallpaper.id):\(wallpaper.desktopURL?.absoluteString ?? "")"
+        let digest = SHA256.hash(data: Data(rawKey.utf8))
+        return digest.map { String(format: "%02x", $0) }.joined()
     }
 }

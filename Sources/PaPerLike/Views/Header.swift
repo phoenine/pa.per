@@ -30,9 +30,9 @@ struct Header: View {
 
             Spacer()
 
-            if title == "pap.er" {
+            if title == "pa.per" {
                 HStack(alignment: .lastTextBaseline, spacing: 8) {
-                    Text("pap.er")
+                    Text("pa.per")
                         .font(AppFont.lexend(31, weight: .black))
                     VStack(alignment: .leading, spacing: 0) {
                         Text("v5.3.1")
@@ -57,7 +57,7 @@ struct Header: View {
         }
         .foregroundStyle(Palette.text)
         .padding(.horizontal, 14)
-        .padding(.top, title == "pap.er" ? 15 : 12)
-        .padding(.bottom, title == "pap.er" ? 13 : 12)
+        .padding(.top, title == "pa.per" ? 15 : 12)
+        .padding(.bottom, title == "pa.per" ? 13 : 12)
     }
 }

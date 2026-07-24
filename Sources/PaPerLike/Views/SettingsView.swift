@@ -8,7 +8,7 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Header(store: store, title: "pap.er", showsBack: true, trailingSystemImage: nil, action: {})
+            Header(store: store, title: "pa.per", showsBack: true, trailingSystemImage: nil, action: {})
 
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 9) {
@@ -42,7 +42,7 @@ struct SettingsView: View {
                                     .stroke(Color.white.opacity(0.28), lineWidth: 1)
                             )
                             .clipShape(RoundedRectangle(cornerRadius: 5))
-                        Text("壁纸库占用 39.50 MB")
+                        Text("壁纸库占用 \(store.storageUsageText)")
                             .font(AppFont.lexend(11, weight: .semibold))
                             .foregroundStyle(Color.white.opacity(0.55))
                         Button {
@@ -75,17 +75,11 @@ struct SettingsView: View {
                             Text("语言")
                                 .font(AppFont.lexend(13, weight: .bold))
                             Spacer()
-                            Picker("", selection: $store.language) {
-                                Text("简体中文").tag("简体中文")
-                                Text("English").tag("English")
-                            }
-                            .labelsHidden()
-                            .frame(width: 150)
-                            .controlSize(.small)
+                            LanguagePicker(selection: $store.language)
                         }
                     }
 
-                    Button("pap.er 优雅壁纸") {
+                    Button("pa.per 优雅壁纸") {
                         store.screen = .feed
                     }
                     .buttonStyle(.plain)
@@ -94,6 +88,7 @@ struct SettingsView: View {
                     .padding(.top, 14)
                     .padding(.bottom, 52)
                 }
+                .frame(width: AppMetrics.panelWidth - 28)
                 .padding(.horizontal, 14)
                 .padding(.bottom, 8)
             }
@@ -114,5 +109,32 @@ struct SettingsView: View {
             .frame(height: 46)
             .background(Color.black.opacity(0.14))
         }
+    }
+}
+
+private struct LanguagePicker: View {
+    @Binding var selection: String
+
+    var body: some View {
+        Menu {
+            Button("简体中文") { selection = "简体中文" }
+            Button("English") { selection = "English" }
+        } label: {
+            HStack(spacing: 8) {
+                Text(selection)
+                    .font(AppFont.lexend(11, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.86))
+                    .lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 8, weight: .bold))
+                    .foregroundStyle(.white.opacity(0.55))
+            }
+            .padding(.horizontal, 9)
+            .frame(width: 118, height: 22)
+            .background(Color.black.opacity(0.16))
+            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
     }
 }

@@ -17,8 +17,9 @@ struct PaperGraphQLWallpaperProvider: WallpaperProvider {
         )
 
         let photos = response.data.photos
+        let items = photos.entries.map { $0.wallpaper(section: section) }
         return WallpaperPage(
-            items: photos.entries.map { $0.wallpaper(section: section) },
+            items: items,
             nextCursor: photos.after,
             hasMore: photos.after != nil
         )

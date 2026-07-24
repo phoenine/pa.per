@@ -1,15 +1,15 @@
-# pap.er 架构分析与 pa.per 后续计划
+# pa.per 架构分析与 pa.per 后续计划
 
-本文记录对 `/Applications/pap.er.app/Contents` 的静态观察、由这些观察得到的架构推断，以及当前 `pa.per` 项目的后续实现计划。这里不会直接复用 pap.er 的私有接口或密钥，只把它作为产品形态和工程拆分的参考。
+本文记录对 `/Applications/pa.per.app/Contents` 的静态观察、由这些观察得到的架构推断，以及当前 `pa.per` 项目的后续实现计划。这里不会直接复用 pa.per 的私有接口或密钥，只把它作为产品形态和工程拆分的参考。
 
 ## 1. 已观察到的内容
 
 ### 1.1 Bundle 与运行形态
 
-pap.er 是一个 macOS 菜单栏应用：
+pa.per 是一个 macOS 菜单栏应用：
 
 - `Info.plist` 中 `LSUIElement = true`，说明它默认不以普通 Dock 主窗口应用形态运行。
-- `CFBundleDisplayName = pap.er`，版本为 `5.3.1`。
+- `CFBundleDisplayName = pa.per`，版本为 `5.3.1`。
 - `LSMinimumSystemVersion = 11.0`。
 - `CFBundleIconFile = AppIcon`，图标资源在 `Contents/Resources/AppIcon.icns`。
 - 字体资源在 `Contents/Resources/Fonts/`，包括 `Lexend-Regular.ttf`，`Info.plist` 中也声明了 `UIAppFonts` 和 `ATSApplicationFontsPath = Fonts`。
@@ -30,7 +30,7 @@ pap.er 是一个 macOS 菜单栏应用：
 - `Assets.car`
 - `GoogleService-Info.plist`
 
-这说明 pap.er 至少包含：
+这说明 pa.per 至少包含：
 
 - 多语言文案。
 - Lexend 字体。
@@ -54,7 +54,7 @@ pap.er 是一个 macOS 菜单栏应用：
 
 ### 1.3 链接框架
 
-`otool -L` 显示 pap.er 链接了这些关键框架：
+`otool -L` 显示 pa.per 链接了这些关键框架：
 
 - `AppKit`
 - `SwiftUI`
@@ -112,7 +112,7 @@ pap.er 是一个 macOS 菜单栏应用：
 
 `GoogleService-Info.plist` 中可以看到 Firebase project 为 `paper-365fb`，storage bucket 为 `paper-365fb.appspot.com`。不过从二进制线索看，核心壁纸列表更像是来自 `paper.nsns.in` 的 GraphQL 服务，而不是直接从 Firebase Realtime Database 或 Firestore 拉取。Firebase 更可能承担分析、设备标识、消息、质量监控或历史遗留能力。
 
-## 2. 推断的 pap.er 架构
+## 2. 推断的 pa.per 架构
 
 下面是基于静态观察得到的推断，不等同于源码事实。
 
@@ -134,10 +134,10 @@ flowchart TD
 
 ### 2.1 UI 层
 
-pap.er 的主界面是一个固定比例菜单栏浮窗，截图中接近 `280 x 642`。核心 UI 特征：
+pa.per 的主界面是一个固定比例菜单栏浮窗，截图中接近 `280 x 642`。核心 UI 特征：
 
 - 顶部深色栏。
-- 左上角 `pap.er` logo，Lexend 风格。
+- 左上角 `pa.per` logo，Lexend 风格。
 - 右上角网格入口和设置入口。
 - 三个 tab：`发现`、`最新`、`竖屏`。
 - 图片铺满整个浮窗宽度。
@@ -167,7 +167,7 @@ pap.er 的主界面是一个固定比例菜单栏浮窗，截图中接近 `280 x
 
 ### 2.3 缓存层
 
-Realm 的存在说明 pap.er 很可能不会每次启动都完全依赖网络，而是：
+Realm 的存在说明 pa.per 很可能不会每次启动都完全依赖网络，而是：
 
 - 先读取本地缓存的壁纸元数据。
 - 后台请求 GraphQL 更新。
@@ -183,7 +183,7 @@ macOS 设置桌面壁纸通常使用：
 - `NSScreen.screens`
 - 当前桌面和所有桌面的区分逻辑。
 
-截图中的两级操作说明 pap.er 明确区分：
+截图中的两级操作说明 pa.per 明确区分：
 
 - `设为桌面`：更像同步设置到所有桌面或遵循“同步壁纸到所有桌面”的设置。
 - `设到当前桌面`：只设置当前屏幕 / 当前 Space。
@@ -198,7 +198,7 @@ Space 级别的壁纸控制在 macOS 上有限，真实实现通常需要在用�
 - AppKit `NSStatusItem` 菜单栏入口。
 - AppKit `NSPanel` 浮窗。
 - 固定尺寸 `280 x 642`。
-- Lexend 字体和 pap.er 图标资源。
+- Lexend 字体和 pa.per 图标资源。
 - 三个远程列表 tab。
 - 我的壁纸页。
 - 设置页。
@@ -292,7 +292,7 @@ struct Wallpaper: Identifiable, Hashable, Codable {
 
 ### 4.3 远程数据策略
 
-短期先不直接依赖 pap.er 私有 GraphQL。推荐顺序：
+短期先不直接依赖 pa.per 私有 GraphQL。推荐顺序：
 
 1. 先定义 `RemoteWallpaperProvider` 协议。
 2. 提供一个 `StaticSampleProvider`，保证 UI 和缓存逻辑稳定。
@@ -386,7 +386,7 @@ protocol RemoteWallpaperProvider {
 
 ## 6. 待验证问题
 
-- pap.er 的 GraphQL schema 具体字段结构尚未完整确认。
+- pa.per 的 GraphQL schema 具体字段结构尚未完整确认。
 - `FirebaseAnalytics` 是否实际启用需要运行时网络或日志验证；`GoogleService-Info.plist` 中存在 Firebase 配置，但 `IS_ANALYTICS_ENABLED = false`。
 - `StoreKit` 的用途可能是付费、订阅、捐赠或历史遗留，需要进一步观察 UI 和二进制符号。
 - `WebKit` 的用途可能是登录、关于页、Unsplash 链接、更新页或嵌入网页。

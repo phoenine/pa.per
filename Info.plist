@@ -32,11 +32,6 @@
   <string>public.app-category.utilities</string>
   <key>LSUIElement</key>
   <true/>
-  <key>NSAppTransportSecurity</key>
-  <dict>
-    <key>NSAllowsArbitraryLoads</key>
-    <true/>
-  </dict>
   <key>UIAppFonts</key>
   <array>
     <string>Lexend-Regular.ttf</string>

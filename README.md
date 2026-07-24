@@ -1,6 +1,6 @@
 # pa.per like
 
-A small native macOS menu bar wallpaper app inspired by pap.er's interaction model.
+A small native macOS menu bar wallpaper app inspired by pa.per's interaction model.
 
 ## Build
 

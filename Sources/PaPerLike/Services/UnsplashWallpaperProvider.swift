@@ -13,26 +13,23 @@ struct UnsplashWallpaperProvider: WallpaperProvider {
 
     func fetchWallpapers(section: AppSection, cursor: String?, pageSize: Int) async throws -> WallpaperPage {
         let page = Int(cursor ?? "1") ?? 1
-        let response: [UnsplashPhoto]
 
         switch section {
         case .discover:
-            response = try await get(
-                path: "/photos",
-                queryItems: [
-                    URLQueryItem(name: "page", value: "\(page)"),
-                    URLQueryItem(name: "per_page", value: "\(max(pageSize * 2, pageSize))"),
-                    URLQueryItem(name: "order_by", value: "popular")
-                ]
-            )
+            return try await fetchDiscoverWallpapers(startingAt: page, pageSize: pageSize)
         case .latest:
-            response = try await get(
+            let response: [UnsplashPhoto] = try await get(
                 path: "/photos",
                 queryItems: [
                     URLQueryItem(name: "page", value: "\(page)"),
                     URLQueryItem(name: "per_page", value: "\(pageSize)"),
                     URLQueryItem(name: "order_by", value: "latest")
                 ]
+            )
+            return WallpaperPage(
+                items: response.map { $0.wallpaper(section: section) },
+                nextCursor: response.isEmpty ? nil : "\(page + 1)",
+                hasMore: !response.isEmpty
             )
         case .portrait:
             let searchResponse: UnsplashSearchResponse = try await get(
@@ -44,17 +41,43 @@ struct UnsplashWallpaperProvider: WallpaperProvider {
                     URLQueryItem(name: "orientation", value: "portrait")
                 ]
             )
-            response = searchResponse.results
+            return WallpaperPage(
+                items: searchResponse.results.map { $0.wallpaper(section: section) },
+                nextCursor: searchResponse.results.isEmpty ? nil : "\(page + 1)",
+                hasMore: !searchResponse.results.isEmpty
+            )
+        }
+    }
+
+    private func fetchDiscoverWallpapers(startingAt page: Int, pageSize: Int) async throws -> WallpaperPage {
+        let perPage = max(pageSize * 2, pageSize)
+        let maxPageFetches = 4
+        var currentPage = page
+        var wallpapers: [Wallpaper] = []
+        var remoteHasMore = true
+
+        while wallpapers.count < pageSize && remoteHasMore && currentPage < page + maxPageFetches {
+            let response: [UnsplashPhoto] = try await get(
+                path: "/photos",
+                queryItems: [
+                    URLQueryItem(name: "page", value: "\(currentPage)"),
+                    URLQueryItem(name: "per_page", value: "\(perPage)"),
+                    URLQueryItem(name: "order_by", value: "popular")
+                ]
+            )
+
+            remoteHasMore = !response.isEmpty
+            wallpapers.append(contentsOf: response
+                .filter { ($0.width ?? 0) >= 3840 || ($0.height ?? 0) >= 3840 }
+                .map { $0.wallpaper(section: .discover) })
+            currentPage += 1
         }
 
-        let items = response
-            .map { $0.wallpaper(section: section) }
-            .filter { section != .discover || ($0.width ?? 0) >= 3840 || ($0.height ?? 0) >= 3840 }
-            .prefix(pageSize)
+        let items = Array(wallpapers.prefix(pageSize))
         return WallpaperPage(
-            items: Array(items),
-            nextCursor: items.isEmpty ? nil : "\(page + 1)",
-            hasMore: !items.isEmpty
+            items: items,
+            nextCursor: remoteHasMore ? "\(currentPage)" : nil,
+            hasMore: remoteHasMore
         )
     }
 

@@ -17,7 +17,7 @@ struct FeedHeader: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text("pap.er")
+            Text("pa.per")
                 .font(AppFont.lexend(34, weight: .black))
                 .foregroundStyle(Color.black.opacity(0.64))
 
@@ -44,21 +44,33 @@ struct RefreshButton: View {
     let action: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var refreshCount = 0
+    @State private var localAnimating = false
+
+    private var isAnimating: Bool {
+        isLoading || localAnimating
+    }
 
     var body: some View {
         Button {
-            guard !isLoading else { return }
+            guard !isAnimating else { return }
             refreshCount += 1
+            localAnimating = true
             action()
+            Task {
+                try? await Task.sleep(nanoseconds: 900_000_000)
+                await MainActor.run {
+                    localAnimating = false
+                }
+            }
         } label: {
             RefreshGlyph(
-                isLoading: isLoading,
+                isLoading: isAnimating,
                 reduceMotion: reduceMotion,
                 refreshCount: refreshCount
             )
         }
-        .buttonStyle(RefreshButtonStyle(isLoading: isLoading))
-        .disabled(isLoading)
+        .buttonStyle(RefreshButtonStyle(isLoading: isAnimating))
+        .disabled(isAnimating)
     }
 }
 
@@ -71,28 +83,73 @@ private struct RefreshGlyph: View {
     var body: some View {
         if isLoading && !reduceMotion {
             TimelineView(.animation) { timeline in
-                refreshImage(rotation: loadingRotation(at: timeline.date))
+                refreshImage(
+                    globeName: globeName(at: timeline.date),
+                    rotation: loadingRotation(at: timeline.date)
+                )
             }
         } else {
-            refreshImage(rotation: Double(refreshCount) * (reduceMotion ? 45 : 180))
+            refreshImage(
+                globeName: Self.globeNames[refreshCount % Self.globeNames.count],
+                rotation: Double(refreshCount) * (reduceMotion ? 0 : 18)
+            )
         }
     }
 
-    private func refreshImage(rotation: Double) -> some View {
-        Image(systemName: "arrow.clockwise")
-            .font(.system(size: 12, weight: .bold))
-            .symbolRenderingMode(.hierarchical)
-            .foregroundStyle(Color.white.opacity(isLoading ? 0.95 : 0.86))
-            .rotationEffect(.degrees(rotation))
-            .scaleEffect(isLoading ? 0.94 : 1)
-            .animation(.snappy(duration: 0.16), value: isLoading)
-            .animation(.snappy(duration: 0.22), value: refreshCount)
-            .frame(width: 30, height: 30)
+    private func refreshImage(globeName: String, rotation: Double) -> some View {
+        ZStack {
+            Circle()
+                .trim(from: 0.08, to: 0.92)
+                .stroke(
+                    LinearGradient(
+                        colors: [
+                            Color.white.opacity(0.08),
+                            Color.white.opacity(0.48),
+                            Color.white.opacity(0.08)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    style: StrokeStyle(lineWidth: 0.9, lineCap: .round)
+                )
+                .frame(width: 21, height: 21)
+                .rotationEffect(.degrees(-rotation * 0.7))
+
+            Image(systemName: globeName)
+                .font(.system(size: 16.5, weight: .semibold))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(
+                    Color.white.opacity(isLoading ? 0.98 : 0.88),
+                    Color.white.opacity(0.44)
+                )
+
+            Image(systemName: "sparkle")
+                .font(.system(size: 5.8, weight: .bold))
+                .foregroundStyle(Color.white.opacity(isLoading ? 0.95 : 0.62))
+                .offset(x: 8.5, y: -8.4)
+        }
+        .rotationEffect(.degrees(rotation))
+        .scaleEffect(isLoading ? 0.94 : 1)
+        .animation(.snappy(duration: 0.16), value: isLoading)
+        .animation(.snappy(duration: 0.22), value: refreshCount)
+        .frame(width: 30, height: 30)
     }
 
     private func loadingRotation(at date: Date) -> Double {
-        (date.timeIntervalSinceReferenceDate * 420).truncatingRemainder(dividingBy: 360)
+        (date.timeIntervalSinceReferenceDate * 120).truncatingRemainder(dividingBy: 360)
     }
+
+    private func globeName(at date: Date) -> String {
+        let phase = Int(date.timeIntervalSinceReferenceDate * 8) % Self.globeNames.count
+        return Self.globeNames[phase]
+    }
+
+    private static let globeNames = [
+        "globe.americas.fill",
+        "globe.europe.africa.fill",
+        "globe.asia.australia.fill",
+        "globe.central.south.asia.fill"
+    ]
 }
 
 private struct RefreshButtonStyle: ButtonStyle {
@@ -102,13 +159,14 @@ private struct RefreshButtonStyle: ButtonStyle {
         configuration.label
             .background {
                 Circle()
-                    .fill(Color.black.opacity(configuration.isPressed ? 0.92 : 0.82))
+                    .fill(Color.black.opacity(configuration.isPressed ? 0.9 : 0.76))
                     .overlay {
                         Circle()
                             .fill(
                                 LinearGradient(
                                     colors: [
-                                        Color.white.opacity(configuration.isPressed ? 0.08 : 0.16),
+                                        Color.white.opacity(configuration.isPressed ? 0.1 : 0.2),
+                                        Color.white.opacity(configuration.isPressed ? 0.04 : 0.06),
                                         Color.clear
                                     ],
                                     startPoint: .topLeading,
@@ -118,7 +176,12 @@ private struct RefreshButtonStyle: ButtonStyle {
                     }
                     .overlay {
                         Circle()
-                            .strokeBorder(Color.white.opacity(isLoading ? 0.34 : 0.16), lineWidth: 1)
+                            .strokeBorder(Color.white.opacity(isLoading ? 0.38 : 0.2), lineWidth: 0.8)
+                    }
+                    .overlay {
+                        Circle()
+                            .strokeBorder(Color.black.opacity(0.38), lineWidth: 1)
+                            .padding(1.4)
                     }
                     .overlay {
                         if isLoading {
@@ -132,20 +195,15 @@ private struct RefreshButtonStyle: ButtonStyle {
                                 .padding(3.5)
                                 .transition(.opacity)
                         } else {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Circle()
-                                    .fill(.white.opacity(0.9))
-                                    .frame(width: 3.5, height: 3.5)
-                                Circle()
-                                    .fill(.white.opacity(0.55))
-                                    .frame(width: 2.5, height: 2.5)
-                            }
-                            .offset(x: -5.5, y: -4)
+                            Circle()
+                                .fill(.white.opacity(0.72))
+                                .frame(width: 3.2, height: 3.2)
+                                .offset(x: -8, y: -6.6)
                             .allowsHitTesting(false)
                         }
                     }
             }
-            .shadow(color: .black.opacity(isLoading ? 0.36 : 0.28), radius: 7, x: 0, y: 3)
+            .shadow(color: .black.opacity(isLoading ? 0.38 : 0.3), radius: 8, x: 0, y: 3)
             .scaleEffect(configuration.isPressed ? 0.94 : 1)
             .opacity(isLoading ? 0.95 : 1)
             .animation(.snappy(duration: 0.14), value: configuration.isPressed)
