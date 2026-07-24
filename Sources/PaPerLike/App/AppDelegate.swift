@@ -15,7 +15,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         log("did finish launching")
-        NSApp.setActivationPolicy(.regular)
         registerBundledFonts()
         installMainMenu()
 
@@ -32,10 +31,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         createPanel()
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
-            self?.showWindow()
-        }
     }
 
     @objc private func togglePopover(_ sender: AnyObject?) {
@@ -98,10 +93,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let x = frame.midX - AppMetrics.panelSize.width / 2
         let y = frame.maxY - AppMetrics.panelSize.height - 18
         panel.setFrame(NSRect(x: x, y: y, width: AppMetrics.panelSize.width, height: AppMetrics.panelSize.height), display: true)
-    }
-
-    func applicationDidBecomeActive(_ notification: Notification) {
-        showWindow()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

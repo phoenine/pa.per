@@ -9,7 +9,7 @@
   <key>CFBundleExecutable</key>
   <string>pa.per</string>
   <key>CFBundleIdentifier</key>
-  <string>local.pa-per.visible</string>
+  <string>local.pa-per</string>
   <key>CFBundleIconFile</key>
   <string>AppIcon</string>
   <key>CFBundleIconName</key>
@@ -30,6 +30,8 @@
   <string>13.0</string>
   <key>LSApplicationCategoryType</key>
   <string>public.app-category.utilities</string>
+  <key>LSUIElement</key>
+  <true/>
   <key>NSAppTransportSecurity</key>
   <dict>
     <key>NSAllowsArbitraryLoads</key>

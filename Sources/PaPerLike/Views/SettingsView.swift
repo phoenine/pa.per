@@ -67,7 +67,6 @@ struct SettingsView: View {
 
                     SettingsCard {
                         CheckRow(title: "同步壁纸设置到所有桌面", isOn: $store.syncAllDesktops)
-                        CheckRow(title: "在程序坞显示图标", isOn: $store.showMenuIcon)
                         CheckRow(title: "登录时启动", isOn: $store.launchAtLogin)
                     }
 

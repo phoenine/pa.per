@@ -455,7 +455,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "local.pa-per.visible";
+				PRODUCT_BUNDLE_IDENTIFIER = "local.pa-per";
 				PRODUCT_NAME = "pa.per";
 				SWIFT_VERSION = 5.0;
 			};
@@ -474,7 +474,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "local.pa-per.visible";
+				PRODUCT_BUNDLE_IDENTIFIER = "local.pa-per";
 				PRODUCT_NAME = "pa.per";
 				SWIFT_VERSION = 5.0;
 			};

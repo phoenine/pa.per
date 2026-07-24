@@ -12,7 +12,6 @@ final class WallpaperStore: ObservableObject {
     @Published var builtInScreenOnly = true
     @Published var randomWallpaper = false
     @Published var syncAllDesktops = true
-    @Published var showMenuIcon = false
     @Published var launchAtLogin = false
     @Published var language = "简体中文"
     @Published var storageFolder = WallpaperStore.defaultStorageFolder
