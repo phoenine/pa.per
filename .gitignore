@@ -4,6 +4,7 @@
 # Build output
 .build/
 DerivedData/
+docs/
 
 # Xcode user state
 xcuserdata/

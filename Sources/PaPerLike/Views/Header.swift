@@ -11,7 +11,9 @@ struct Header: View {
         HStack {
             Button {
                 if showsBack {
-                    store.screen = .feed
+                    withAnimation(.interactiveSpring(response: 0.28, dampingFraction: 0.92)) {
+                        store.screen = .feed
+                    }
                 }
             } label: {
                 Image(systemName: showsBack ? "chevron.left" : "photo.on.rectangle")

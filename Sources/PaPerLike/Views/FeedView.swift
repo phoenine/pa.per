@@ -2,12 +2,27 @@ import SwiftUI
 
 struct FeedView: View {
     @ObservedObject var store: WallpaperStore
+    @State private var isSwitchingSection = false
 
     var body: some View {
         VStack(spacing: 0) {
             FeedHeader(store: store)
             SectionTabs(selection: $store.selectedSection)
             WallpaperList(wallpapers: store.visibleWallpapers, store: store, showsDiscoverRefresh: true)
+                .overlay {
+                    SectionSwitchOverlay(isVisible: isSwitchingSection || store.isLoading(store.selectedSection))
+                }
+                .onChange(of: store.selectedSection) { _ in
+                    isSwitchingSection = true
+                    Task {
+                        try? await Task.sleep(nanoseconds: 220_000_000)
+                        await MainActor.run {
+                            withAnimation(.easeOut(duration: 0.16)) {
+                                isSwitchingSection = false
+                            }
+                        }
+                    }
+                }
         }
     }
 }
@@ -24,12 +39,16 @@ struct FeedHeader: View {
             Spacer()
 
             IconOnlyButton(systemName: "circle.grid.3x3.fill") {
-                store.screen = .library
+                withAnimation(.interactiveSpring(response: 0.28, dampingFraction: 0.92)) {
+                    store.screen = .library
+                }
             }
             .help("我的壁纸")
 
             IconOnlyButton(systemName: "gearshape.fill") {
-                store.screen = .settings
+                withAnimation(.interactiveSpring(response: 0.28, dampingFraction: 0.92)) {
+                    store.screen = .settings
+                }
             }
             .help("设置")
         }
@@ -213,20 +232,31 @@ private struct RefreshButtonStyle: ButtonStyle {
 
 struct SectionTabs: View {
     @Binding var selection: AppSection
+    @Namespace private var underlineNamespace
 
     var body: some View {
         HStack {
             ForEach(AppSection.allCases) { section in
                 Button {
-                    selection = section
+                    withAnimation(.interactiveSpring(response: 0.25, dampingFraction: 0.88)) {
+                        selection = section
+                    }
                 } label: {
                     VStack(spacing: 5) {
                         Text(section.rawValue)
                             .font(AppFont.lexend(13, weight: .bold))
                             .foregroundStyle(selection == section ? Color.white.opacity(0.9) : Palette.muted)
-                        Rectangle()
-                            .fill(selection == section ? Color.white.opacity(0.9) : Color.clear)
-                            .frame(width: 22, height: 2)
+                        ZStack {
+                            if selection == section {
+                                Capsule()
+                                    .fill(Color.white.opacity(0.9))
+                                    .matchedGeometryEffect(id: "section-underline", in: underlineNamespace)
+                            } else {
+                                Capsule()
+                                    .fill(Color.clear)
+                            }
+                        }
+                        .frame(width: 22, height: 2)
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -235,5 +265,41 @@ struct SectionTabs: View {
         }
         .padding(.horizontal, 44)
         .padding(.bottom, 8)
+    }
+}
+
+private struct SectionSwitchOverlay: View {
+    let isVisible: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            if isVisible {
+                Rectangle()
+                    .fill(Palette.panel.opacity(0.58))
+                    .overlay {
+                        if reduceMotion {
+                            Circle()
+                                .fill(Color.white.opacity(0.72))
+                                .frame(width: 5, height: 5)
+                        } else {
+                            TimelineView(.animation) { timeline in
+                                let rotation = timeline.date.timeIntervalSinceReferenceDate * 160
+                                Circle()
+                                    .trim(from: 0.12, to: 0.78)
+                                    .stroke(
+                                        Color.white.opacity(0.62),
+                                        style: StrokeStyle(lineWidth: 1.4, lineCap: .round)
+                                    )
+                                    .frame(width: 22, height: 22)
+                                    .rotationEffect(.degrees(rotation))
+                            }
+                        }
+                    }
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.14), value: isVisible)
+        .allowsHitTesting(false)
     }
 }

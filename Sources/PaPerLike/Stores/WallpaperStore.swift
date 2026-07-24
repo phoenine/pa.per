@@ -29,6 +29,7 @@ final class WallpaperStore: ObservableObject {
     @Published var localWallpapers: [Wallpaper] = WallpaperStore.loadLocalWallpapers() {
         didSet { saveLocalWallpapers() }
     }
+    @Published var storageWallpapers: [Wallpaper] = []
     @Published var hideLiuHaiScreen = UserDefaults.standard.object(forKey: WallpaperStoreDefaults.hideLiuHaiScreen) as? Bool ?? true {
         didSet { UserDefaults.standard.set(hideLiuHaiScreen, forKey: WallpaperStoreDefaults.hideLiuHaiScreen) }
     }
@@ -53,6 +54,7 @@ final class WallpaperStore: ObservableObject {
     @Published var storageFolder = WallpaperStore.loadStorageFolder() {
         didSet {
             UserDefaults.standard.set(storageFolder.path, forKey: WallpaperStoreDefaults.storageFolderPath)
+            reloadStorageWallpapers()
             refreshStorageUsage()
         }
     }
@@ -84,6 +86,7 @@ final class WallpaperStore: ObservableObject {
         self.wallpaperService = wallpaperService
         self.fallbackWallpaperService = WallpaperService(provider: WallpaperService.makeFallbackProvider())
         self.desktopManager = desktopManager
+        reloadStorageWallpapers()
         refreshStorageUsage()
         Task {
             await ensureRemoteWallpapersLoaded(for: selectedSection)
@@ -100,7 +103,7 @@ final class WallpaperStore: ObservableObject {
     }
 
     var libraryWallpapers: [Wallpaper] {
-        localWallpapers + StaticSampleProvider.librarySamples
+        storageWallpapers
     }
 
     func isLoading(_ section: AppSection) -> Bool {
@@ -126,12 +129,16 @@ final class WallpaperStore: ObservableObject {
         panel.allowsMultipleSelection = true
         panel.allowedContentTypes = [.image]
         if panel.runModal() == .OK {
-            let imported = panel.urls.map(Wallpaper.local(url:))
-            let existingIDs = Set(localWallpapers.map(\.id))
-            let newWallpapers = imported.filter { !existingIDs.contains($0.id) }
-            localWallpapers.append(contentsOf: newWallpapers)
-            screen = .library
-            statusText = "已导入 \(newWallpapers.count) 张本地壁纸"
+            do {
+                let importedURLs = try importWallpapersToStorage(from: panel.urls)
+                localWallpapers = WallpaperStore.loadStorageWallpapers(from: storageFolder)
+                reloadStorageWallpapers()
+                refreshStorageUsage()
+                screen = .library
+                statusText = "已导入 \(importedURLs.count) 张本地壁纸"
+            } catch {
+                statusText = "导入失败：\(error.localizedDescription)"
+            }
         }
     }
 
@@ -142,6 +149,7 @@ final class WallpaperStore: ObservableObject {
                 await wallpaperService.trackDownload(for: wallpaper)
                 let shouldSyncAll = allDesktops ?? syncAllDesktops
                 try desktopManager.setDesktopImage(fileURL, syncAllDesktops: shouldSyncAll)
+                reloadStorageWallpapers()
                 refreshStorageUsage()
                 statusText = shouldSyncAll ? "已设置为桌面" : "已设置当前桌面"
             } catch {
@@ -280,6 +288,38 @@ final class WallpaperStore: ObservableObject {
         UserDefaults.standard.set(paths, forKey: WallpaperStoreDefaults.localWallpaperPaths)
     }
 
+    private func importWallpapersToStorage(from urls: [URL]) throws -> [URL] {
+        try FileManager.default.createDirectory(at: storageFolder, withIntermediateDirectories: true)
+
+        var importedURLs: [URL] = []
+        for sourceURL in urls where Self.supportedImageExtensions.contains(sourceURL.pathExtension.lowercased()) {
+            if sourceURL.deletingLastPathComponent().standardizedFileURL.path == storageFolder.standardizedFileURL.path {
+                importedURLs.append(sourceURL)
+                continue
+            }
+
+            let destinationURL = uniqueStorageURL(for: sourceURL.lastPathComponent)
+            try FileManager.default.copyItem(at: sourceURL, to: destinationURL)
+            importedURLs.append(destinationURL)
+        }
+        return importedURLs
+    }
+
+    private func uniqueStorageURL(for fileName: String) -> URL {
+        let baseName = URL(fileURLWithPath: fileName).deletingPathExtension().lastPathComponent
+        let fileExtension = URL(fileURLWithPath: fileName).pathExtension
+        var candidate = storageFolder.appendingPathComponent(fileName)
+        var index = 2
+
+        while FileManager.default.fileExists(atPath: candidate.path) {
+            let nextName = fileExtension.isEmpty ? "\(baseName)-\(index)" : "\(baseName)-\(index).\(fileExtension)"
+            candidate = storageFolder.appendingPathComponent(nextName)
+            index += 1
+        }
+
+        return candidate
+    }
+
     private func refreshStorageUsage() {
         let folder = storageFolder
         Task.detached {
@@ -287,6 +327,16 @@ final class WallpaperStore: ObservableObject {
             let formatted = Self.formatBytes(bytes)
             await MainActor.run {
                 self.storageUsageText = formatted
+            }
+        }
+    }
+
+    private func reloadStorageWallpapers() {
+        let folder = storageFolder
+        Task.detached {
+            let wallpapers = Self.loadStorageWallpapers(from: folder)
+            await MainActor.run {
+                self.storageWallpapers = wallpapers
             }
         }
     }
@@ -306,6 +356,35 @@ final class WallpaperStore: ObservableObject {
             .filter { FileManager.default.fileExists(atPath: $0.path) }
             .map(Wallpaper.local(url:))
     }
+
+    nonisolated private static func loadStorageWallpapers(from folder: URL) -> [Wallpaper] {
+        guard let urls = try? FileManager.default.contentsOfDirectory(
+            at: folder,
+            includingPropertiesForKeys: [.isRegularFileKey, .contentModificationDateKey],
+            options: [.skipsHiddenFiles]
+        ) else {
+            return []
+        }
+
+        return urls
+            .filter { url in
+                guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey]),
+                      values.isRegularFile == true else {
+                    return false
+                }
+                return supportedImageExtensions.contains(url.pathExtension.lowercased())
+            }
+            .sorted { lhs, rhs in
+                let lhsDate = (try? lhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+                let rhsDate = (try? rhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+                return lhsDate > rhsDate
+            }
+            .map(Wallpaper.local(url:))
+    }
+
+    nonisolated private static let supportedImageExtensions: Set<String> = [
+        "jpg", "jpeg", "png", "heic", "heif", "tif", "tiff", "webp"
+    ]
 
     private static func loadLaunchAtLogin() -> Bool {
         if #available(macOS 13.0, *) {

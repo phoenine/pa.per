@@ -21,7 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = statusItem.button {
             button.image = StatusIcon.make()
-            button.image?.isTemplate = true
+            button.image?.isTemplate = false
             button.toolTip = "打开 pa.per 壁纸"
             button.action = #selector(togglePopover(_:))
             button.target = self
