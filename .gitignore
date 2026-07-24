@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Build output
+.build/
+DerivedData/
+
+# Xcode user state
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+Config/*.local.json
+Config/*secret*.json
+Config/*Secret*.json
+Config/*credentials*.json
+Config/*Credentials*.json

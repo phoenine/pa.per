@@ -1,0 +1,5 @@
+{
+  "applicationID": "YOUR_UNSPLASH_APPLICATION_ID",
+  "accessKey": "YOUR_UNSPLASH_ACCESS_KEY",
+  "redirectURI": "urn:ietf:wg:oauth:2.0:oob"
+}

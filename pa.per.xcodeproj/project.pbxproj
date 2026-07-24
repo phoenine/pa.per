@@ -1,0 +1,482 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		010000000000000000000101 /* AppConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000001 /* AppConstants.swift */; };
+		010000000000000000000102 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000002 /* AppDelegate.swift */; };
+		010000000000000000000103 /* FloatingPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000003 /* FloatingPanel.swift */; };
+		010000000000000000000104 /* PaPerLikeMain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000004 /* PaPerLikeMain.swift */; };
+		010000000000000000000105 /* StatusIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000005 /* StatusIcon.swift */; };
+		010000000000000000000106 /* AppSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000006 /* AppSection.swift */; };
+		010000000000000000000107 /* Wallpaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000007 /* Wallpaper.swift */; };
+		010000000000000000000108 /* DesktopWallpaperManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000008 /* DesktopWallpaperManager.swift */; };
+		010000000000000000000109 /* ImageCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000009 /* ImageCache.swift */; };
+		01000000000000000000010A /* StaticSampleProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000000A /* StaticSampleProvider.swift */; };
+		01000000000000000000010B /* WallpaperProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000000B /* WallpaperProvider.swift */; };
+		01000000000000000000010C /* WallpaperService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000000C /* WallpaperService.swift */; };
+		01000000000000000000010D /* WallpaperStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000000D /* WallpaperStore.swift */; };
+		01000000000000000000010E /* Controls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000000E /* Controls.swift */; };
+		01000000000000000000010F /* FeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000000F /* FeedView.swift */; };
+		010000000000000000000110 /* Header.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000010 /* Header.swift */; };
+		010000000000000000000111 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000011 /* LibraryView.swift */; };
+		010000000000000000000112 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000012 /* RootView.swift */; };
+		010000000000000000000113 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000013 /* SettingsView.swift */; };
+		010000000000000000000114 /* WallpaperList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000014 /* WallpaperList.swift */; };
+		010000000000000000000115 /* WallpaperTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000015 /* WallpaperTile.swift */; };
+		010000000000000000000116 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000016 /* AppIcon.icns */; };
+		010000000000000000000117 /* Lexend-Regular.ttf in Fonts */ = {isa = PBXBuildFile; fileRef = 010000000000000000000017 /* Lexend-Regular.ttf */; };
+		010000000000000000000118 /* UnsplashConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000001A /* UnsplashConfiguration.swift */; };
+		010000000000000000000119 /* UnsplashWallpaperProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000001B /* UnsplashWallpaperProvider.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		010000000000000000000300 /* Fonts */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Fonts;
+			dstSubfolderSpec = 7;
+			files = (
+				010000000000000000000117 /* Lexend-Regular.ttf in Fonts */,
+			);
+			name = Fonts;
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		010000000000000000000001 /* AppConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConstants.swift; sourceTree = "<group>"; };
+		010000000000000000000002 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		010000000000000000000003 /* FloatingPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingPanel.swift; sourceTree = "<group>"; };
+		010000000000000000000004 /* PaPerLikeMain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaPerLikeMain.swift; sourceTree = "<group>"; };
+		010000000000000000000005 /* StatusIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusIcon.swift; sourceTree = "<group>"; };
+		010000000000000000000006 /* AppSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSection.swift; sourceTree = "<group>"; };
+		010000000000000000000007 /* Wallpaper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wallpaper.swift; sourceTree = "<group>"; };
+		010000000000000000000008 /* DesktopWallpaperManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopWallpaperManager.swift; sourceTree = "<group>"; };
+		010000000000000000000009 /* ImageCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCache.swift; sourceTree = "<group>"; };
+		01000000000000000000000A /* StaticSampleProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaticSampleProvider.swift; sourceTree = "<group>"; };
+		01000000000000000000000B /* WallpaperProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperProvider.swift; sourceTree = "<group>"; };
+		01000000000000000000000C /* WallpaperService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperService.swift; sourceTree = "<group>"; };
+		01000000000000000000000D /* WallpaperStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperStore.swift; sourceTree = "<group>"; };
+		01000000000000000000000E /* Controls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Controls.swift; sourceTree = "<group>"; };
+		01000000000000000000000F /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
+		010000000000000000000010 /* Header.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Header.swift; sourceTree = "<group>"; };
+		010000000000000000000011 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+		010000000000000000000012 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		010000000000000000000013 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		010000000000000000000014 /* WallpaperList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperList.swift; sourceTree = "<group>"; };
+		010000000000000000000015 /* WallpaperTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperTile.swift; sourceTree = "<group>"; };
+		010000000000000000000016 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+		010000000000000000000017 /* Lexend-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Lexend-Regular.ttf"; sourceTree = "<group>"; };
+		010000000000000000000018 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		010000000000000000000019 /* pa.per.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = pa.per.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		01000000000000000000001A /* UnsplashConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnsplashConfiguration.swift; sourceTree = "<group>"; };
+		01000000000000000000001B /* UnsplashWallpaperProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnsplashWallpaperProvider.swift; sourceTree = "<group>"; };
+		01000000000000000000001C /* Unsplash.example.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Unsplash.example.json; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		010000000000000000000400 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		010000000000000000000500 = {
+			isa = PBXGroup;
+			children = (
+				010000000000000000000501 /* Sources */,
+				01000000000000000000050A /* Config */,
+				010000000000000000000508 /* Assets */,
+				010000000000000000000018 /* Info.plist */,
+				010000000000000000000509 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		010000000000000000000501 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				010000000000000000000502 /* App */,
+				010000000000000000000503 /* Models */,
+				010000000000000000000504 /* Services */,
+				010000000000000000000505 /* Stores */,
+				010000000000000000000506 /* Views */,
+			);
+			path = Sources/PaPerLike;
+			sourceTree = "<group>";
+		};
+		010000000000000000000502 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				010000000000000000000001 /* AppConstants.swift */,
+				010000000000000000000002 /* AppDelegate.swift */,
+				010000000000000000000003 /* FloatingPanel.swift */,
+				010000000000000000000004 /* PaPerLikeMain.swift */,
+				010000000000000000000005 /* StatusIcon.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		010000000000000000000503 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				010000000000000000000006 /* AppSection.swift */,
+				010000000000000000000007 /* Wallpaper.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		010000000000000000000504 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				010000000000000000000008 /* DesktopWallpaperManager.swift */,
+				010000000000000000000009 /* ImageCache.swift */,
+				01000000000000000000000A /* StaticSampleProvider.swift */,
+				01000000000000000000001A /* UnsplashConfiguration.swift */,
+				01000000000000000000001B /* UnsplashWallpaperProvider.swift */,
+				01000000000000000000000B /* WallpaperProvider.swift */,
+				01000000000000000000000C /* WallpaperService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		010000000000000000000505 /* Stores */ = {
+			isa = PBXGroup;
+			children = (
+				01000000000000000000000D /* WallpaperStore.swift */,
+			);
+			path = Stores;
+			sourceTree = "<group>";
+		};
+		010000000000000000000506 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				01000000000000000000000E /* Controls.swift */,
+				01000000000000000000000F /* FeedView.swift */,
+				010000000000000000000010 /* Header.swift */,
+				010000000000000000000011 /* LibraryView.swift */,
+				010000000000000000000012 /* RootView.swift */,
+				010000000000000000000013 /* SettingsView.swift */,
+				010000000000000000000014 /* WallpaperList.swift */,
+				010000000000000000000015 /* WallpaperTile.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		010000000000000000000507 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				010000000000000000000017 /* Lexend-Regular.ttf */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		010000000000000000000508 /* Assets */ = {
+			isa = PBXGroup;
+			children = (
+				010000000000000000000016 /* AppIcon.icns */,
+				010000000000000000000507 /* Fonts */,
+			);
+			path = Assets;
+			sourceTree = "<group>";
+		};
+		010000000000000000000509 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				010000000000000000000019 /* pa.per.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		01000000000000000000050A /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				01000000000000000000001C /* Unsplash.example.json */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		010000000000000000000600 /* pa.per */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 010000000000000000000A00 /* Build configuration list for PBXNativeTarget "pa.per" */;
+			buildPhases = (
+				010000000000000000000700 /* Sources */,
+				010000000000000000000400 /* Frameworks */,
+				010000000000000000000800 /* Resources */,
+				010000000000000000000300 /* Fonts */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = pa.per;
+			productName = pa.per;
+			productReference = 010000000000000000000019 /* pa.per.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		010000000000000000000900 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2660;
+				LastUpgradeCheck = 2660;
+				TargetAttributes = {
+					010000000000000000000600 = {
+						CreatedOnToolsVersion = 26.6;
+					};
+				};
+			};
+			buildConfigurationList = 010000000000000000000901 /* Build configuration list for PBXProject "pa.per" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh_CN;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				zh_CN,
+				Base,
+			);
+			mainGroup = 010000000000000000000500;
+			productRefGroup = 010000000000000000000509 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				010000000000000000000600 /* pa.per */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		010000000000000000000800 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				010000000000000000000116 /* AppIcon.icns in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		010000000000000000000700 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				010000000000000000000101 /* AppConstants.swift in Sources */,
+				010000000000000000000102 /* AppDelegate.swift in Sources */,
+				010000000000000000000103 /* FloatingPanel.swift in Sources */,
+				010000000000000000000104 /* PaPerLikeMain.swift in Sources */,
+				010000000000000000000105 /* StatusIcon.swift in Sources */,
+				010000000000000000000106 /* AppSection.swift in Sources */,
+				010000000000000000000107 /* Wallpaper.swift in Sources */,
+				010000000000000000000108 /* DesktopWallpaperManager.swift in Sources */,
+				010000000000000000000109 /* ImageCache.swift in Sources */,
+				01000000000000000000010A /* StaticSampleProvider.swift in Sources */,
+				010000000000000000000118 /* UnsplashConfiguration.swift in Sources */,
+				010000000000000000000119 /* UnsplashWallpaperProvider.swift in Sources */,
+				01000000000000000000010B /* WallpaperProvider.swift in Sources */,
+				01000000000000000000010C /* WallpaperService.swift in Sources */,
+				01000000000000000000010D /* WallpaperStore.swift in Sources */,
+				01000000000000000000010E /* Controls.swift in Sources */,
+				01000000000000000000010F /* FeedView.swift in Sources */,
+				010000000000000000000110 /* Header.swift in Sources */,
+				010000000000000000000111 /* LibraryView.swift in Sources */,
+				010000000000000000000112 /* RootView.swift in Sources */,
+				010000000000000000000113 /* SettingsView.swift in Sources */,
+				010000000000000000000114 /* WallpaperList.swift in Sources */,
+				010000000000000000000115 /* WallpaperTile.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		010000000000000000000902 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		010000000000000000000903 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		010000000000000000000A01 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "local.pa-per.visible";
+				PRODUCT_NAME = "pa.per";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		010000000000000000000A02 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "local.pa-per.visible";
+				PRODUCT_NAME = "pa.per";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		010000000000000000000901 /* Build configuration list for PBXProject "pa.per" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				010000000000000000000902 /* Debug */,
+				010000000000000000000903 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		010000000000000000000A00 /* Build configuration list for PBXNativeTarget "pa.per" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				010000000000000000000A01 /* Debug */,
+				010000000000000000000A02 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 010000000000000000000900 /* Project object */;
+}
