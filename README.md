@@ -1,6 +1,10 @@
-# pa.per like
+# pa.per
 
-A small native macOS menu bar wallpaper app inspired by pa.per's interaction model.
+A small native macOS menu bar wallpaper app for browsing remote wallpapers, importing local images, and setting the current or all desktops from a compact menu bar panel.
+
+pa.per is currently built for Apple Silicon Macs only.
+
+![alt text](image.png)
 
 ## Build
 
@@ -26,6 +30,22 @@ The disk image is created at:
 
 ```text
 .build/pa.per.dmg
+```
+
+## CI
+
+GitHub Actions builds the DMG on every push to `main`, pull request, and manual workflow run.
+
+Workflow file:
+
+```text
+.github/workflows/build-dmg.yml
+```
+
+The CI artifact is uploaded as:
+
+```text
+pa.per-dmg
 ```
 
 ## Run

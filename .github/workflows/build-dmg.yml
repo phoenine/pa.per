@@ -1,0 +1,36 @@
+name: Build DMG
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-dmg:
+    name: Build macOS DMG
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+
+      - name: Build DMG
+        run: make clean dmg
+
+      - name: Verify DMG
+        run: test -f .build/pa.per.dmg
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pa.per-dmg
+          path: .build/pa.per.dmg
+          if-no-files-found: error
