@@ -4,7 +4,6 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 private enum WallpaperStoreDefaults {
-    static let localWallpaperPaths = "localWallpaperPaths"
     static let storageFolderPath = "storageFolderPath"
     static let hideLiuHaiScreen = "hideLiuHaiScreen"
     static let builtInScreenOnly = "builtInScreenOnly"
@@ -22,7 +21,7 @@ private enum WallpaperStoreDefaults {
 enum RandomWallpaperFrequency: String, CaseIterable, Identifiable {
     case everyWake = "每次唤醒时更换"
     case hourly = "每小时更换一次"
-    case daily = "每天更换一次"
+    case daily = "每日更换一次"
 
     var id: String { rawValue }
 
@@ -50,9 +49,6 @@ final class WallpaperStore: ObservableObject {
     }
     @Published var screen: Screen = .feed
     @Published var wallpapers: [Wallpaper] = StaticSampleProvider.feedSamples
-    @Published var localWallpapers: [Wallpaper] = WallpaperStore.loadLocalWallpapers() {
-        didSet { saveLocalWallpapers() }
-    }
     @Published var storageWallpapers: [Wallpaper] = []
     @Published var hideLiuHaiScreen = UserDefaults.standard.object(forKey: WallpaperStoreDefaults.hideLiuHaiScreen) as? Bool ?? true {
         didSet { UserDefaults.standard.set(hideLiuHaiScreen, forKey: WallpaperStoreDefaults.hideLiuHaiScreen) }
@@ -147,6 +143,10 @@ final class WallpaperStore: ObservableObject {
         storageWallpapers
     }
 
+    var strings: AppStrings {
+        AppStrings(language: language)
+    }
+
     func isLoading(_ section: AppSection) -> Bool {
         loadingSections.contains(section)
     }
@@ -159,7 +159,7 @@ final class WallpaperStore: ObservableObject {
         panel.directoryURL = storageFolder
         if panel.runModal() == .OK, let url = panel.url {
             storageFolder = url
-            statusText = "壁纸库存储位置已更新"
+            statusText = strings.storageUpdated
         }
     }
 
@@ -172,13 +172,12 @@ final class WallpaperStore: ObservableObject {
         if panel.runModal() == .OK {
             do {
                 let importedURLs = try importWallpapersToStorage(from: panel.urls)
-                localWallpapers = WallpaperStore.loadStorageWallpapers(from: storageFolder)
                 reloadStorageWallpapers()
                 refreshStorageUsage()
                 screen = .library
-                statusText = "已导入 \(importedURLs.count) 张本地壁纸"
+                statusText = "\(strings.importedPrefix) \(importedURLs.count) \(strings.importedSuffix)"
             } catch {
-                statusText = "导入失败：\(error.localizedDescription)"
+                statusText = "\(strings.importFailed): \(error.localizedDescription)"
             }
         }
     }
@@ -198,9 +197,9 @@ final class WallpaperStore: ObservableObject {
                 )
                 reloadStorageWallpapers()
                 refreshStorageUsage()
-                statusText = shouldSyncAll ? "已设置为桌面" : "已设置当前桌面"
+                statusText = shouldSyncAll ? strings.desktopSet : strings.currentDesktopSet
             } catch {
-                statusText = "设置失败：\(error.localizedDescription)"
+                statusText = "\(strings.setFailed): \(error.localizedDescription)"
             }
         }
     }
@@ -218,7 +217,7 @@ final class WallpaperStore: ObservableObject {
 
         let candidates = randomWallpaperCandidates()
         guard let wallpaper = candidates.randomElement() else {
-            statusText = randomOnlyLocalLibrary ? "壁纸库为空，无法随机换壁纸" : "暂无可随机壁纸"
+            statusText = randomOnlyLocalLibrary ? strings.emptyLocalRandom : strings.emptyRandom
             return
         }
 
@@ -290,7 +289,7 @@ final class WallpaperStore: ObservableObject {
                await reloadSection(section, using: fallbackWallpaperService, force: true) {
                 return true
             }
-            statusText = "\(section.rawValue) 加载失败，已使用本地样例"
+            statusText = "\(strings.title(for: section)) \(strings.loadFailedFallback)"
         }
         return false
     }
@@ -322,7 +321,7 @@ final class WallpaperStore: ObservableObject {
                 hasMoreBySection[section] = false
             }
         } catch {
-            statusText = "加载更多失败：\(error.localizedDescription)"
+            statusText = "\(strings.loadMoreFailed): \(error.localizedDescription)"
         }
     }
 
@@ -342,11 +341,6 @@ final class WallpaperStore: ObservableObject {
             nextLoadingSections.remove(section)
         }
         loadingSections = nextLoadingSections
-    }
-
-    private func saveLocalWallpapers() {
-        let paths = localWallpapers.compactMap(\.localFileURL?.path)
-        UserDefaults.standard.set(paths, forKey: WallpaperStoreDefaults.localWallpaperPaths)
     }
 
     private func importWallpapersToStorage(from urls: [URL]) throws -> [URL] {
@@ -441,19 +435,16 @@ final class WallpaperStore: ObservableObject {
     }
 
     private static func loadRandomFrequency() -> RandomWallpaperFrequency {
-        guard let rawValue = UserDefaults.standard.string(forKey: WallpaperStoreDefaults.randomFrequency),
-              let frequency = RandomWallpaperFrequency(rawValue: rawValue) else {
+        guard let rawValue = UserDefaults.standard.string(forKey: WallpaperStoreDefaults.randomFrequency) else {
+            return .daily
+        }
+        if rawValue == "每天更换一次" {
+            return .daily
+        }
+        guard let frequency = RandomWallpaperFrequency(rawValue: rawValue) else {
             return .daily
         }
         return frequency
-    }
-
-    private static func loadLocalWallpapers() -> [Wallpaper] {
-        let paths = UserDefaults.standard.stringArray(forKey: WallpaperStoreDefaults.localWallpaperPaths) ?? []
-        return paths
-            .map { URL(fileURLWithPath: $0) }
-            .filter { FileManager.default.fileExists(atPath: $0.path) }
-            .map(Wallpaper.local(url:))
     }
 
     nonisolated private static func loadStorageWallpapers(from folder: URL) -> [Wallpaper] {
@@ -508,7 +499,7 @@ final class WallpaperStore: ObservableObject {
             }
         } catch {
             launchAtLogin = SMAppService.mainApp.status == .enabled
-            statusText = "登录启动设置失败：\(error.localizedDescription)"
+            statusText = "\(strings.launchAtLoginFailed): \(error.localizedDescription)"
         }
     }
 

@@ -3,33 +3,35 @@ import SwiftUI
 
 struct SettingsView: View {
     @ObservedObject var store: WallpaperStore
-    @State private var notchExpanded = true
+    @State private var notchExpanded = false
     @State private var randomExpanded = false
 
     var body: some View {
+        let strings = store.strings
+
         VStack(spacing: 0) {
             Header(store: store, title: "pa.per", showsBack: true, trailingSystemImage: nil, action: {})
 
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 9) {
-                    ChevronRow(title: "隐藏刘海屏", checked: $store.hideLiuHaiScreen, expanded: $notchExpanded) {
+                    ChevronRow(title: strings.adaptNotch, checked: $store.hideLiuHaiScreen, expanded: $notchExpanded) {
                         Divider().background(Color.white.opacity(0.12))
-                        CheckRow(title: "只在 MacBook 内置屏幕使用", isOn: $store.builtInScreenOnly)
+                        CheckRow(title: strings.builtInDisplayOnly, isOn: $store.builtInScreenOnly)
                     }
 
-                    ChevronRow(title: "随机换壁纸", checked: $store.randomWallpaper, expanded: $randomExpanded) {
+                    ChevronRow(title: strings.automaticWallpaper, checked: $store.randomWallpaper, expanded: $randomExpanded) {
                         Divider().background(Color.white.opacity(0.12))
-                        CheckRow(title: "置顶随机壁纸", isOn: $store.pinnedRandomWallpaper)
-                        CheckRow(title: "只使用我的壁纸库图片", isOn: $store.randomOnlyLocalLibrary)
-                        RandomFrequencyPicker(selection: $store.randomFrequency)
+                        CheckRow(title: strings.preferDiscoverWallpapers, isOn: $store.pinnedRandomWallpaper)
+                        CheckRow(title: strings.onlyMyWallpapers, isOn: $store.randomOnlyLocalLibrary)
+                        RandomFrequencyPicker(selection: $store.randomFrequency, strings: strings)
                     }
 
                     SettingsCard {
                         HStack(spacing: 8) {
-                            Text("壁纸库存储位置")
+                            Text(strings.storageLocation)
                                 .font(AppFont.lexend(13, weight: .bold))
                             Spacer()
-                            Button("选择") { store.chooseStorageFolder() }
+                            Button(strings.choose) { store.chooseStorageFolder() }
                                 .buttonStyle(SoftButtonStyle())
                         }
                         Text(store.storageFolder.path)
@@ -45,7 +47,7 @@ struct SettingsView: View {
                                     .stroke(Color.white.opacity(0.28), lineWidth: 1)
                             )
                             .clipShape(RoundedRectangle(cornerRadius: 5))
-                        Text("壁纸库占用 \(store.storageUsageText)")
+                        Text("\(strings.storageUsagePrefix) \(store.storageUsageText)")
                             .font(AppFont.lexend(11, weight: .semibold))
                             .foregroundStyle(Color.white.opacity(0.55))
                         Button {
@@ -60,7 +62,7 @@ struct SettingsView: View {
                                             .font(.system(size: 10, weight: .heavy))
                                             .foregroundStyle(.white)
                                     }
-                                Text("导入本地壁纸")
+                                Text(strings.importLocalWallpapers)
                                     .font(AppFont.lexend(13, weight: .bold))
                                 Spacer()
                             }
@@ -69,20 +71,20 @@ struct SettingsView: View {
                     }
 
                     SettingsCard {
-                        CheckRow(title: "同步壁纸设置到所有桌面", isOn: $store.syncAllDesktops)
-                        CheckRow(title: "登录时启动", isOn: $store.launchAtLogin)
+                        CheckRow(title: strings.syncAllDesktops, isOn: $store.syncAllDesktops)
+                        CheckRow(title: strings.launchAtLogin, isOn: $store.launchAtLogin)
                     }
 
                     SettingsCard {
                         HStack {
-                            Text("语言")
+                            Text(strings.languageTitle)
                                 .font(AppFont.lexend(13, weight: .bold))
                             Spacer()
                             LanguagePicker(selection: $store.language)
                         }
                     }
 
-                    Button("pa.per 优雅壁纸") {
+                    Button(strings.brandTagline) {
                         store.screen = .feed
                     }
                     .buttonStyle(.plain)
@@ -101,9 +103,13 @@ struct SettingsView: View {
             .clipped()
 
             HStack {
-                Button("退出 pa.per") { NSApp.terminate(nil) }
+                Button(strings.quit) { NSApp.terminate(nil) }
                 Spacer()
-                Button("关于我们") { store.statusText = "pa.per like 0.1.0" }
+                Button(strings.about) {
+                    if let url = URL(string: "https://github.com/phoenine/pa.per") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
             }
             .buttonStyle(.plain)
             .font(AppFont.lexend(13, weight: .bold))
@@ -117,17 +123,18 @@ struct SettingsView: View {
 
 private struct RandomFrequencyPicker: View {
     @Binding var selection: RandomWallpaperFrequency
+    let strings: AppStrings
 
     var body: some View {
         Menu {
             ForEach(RandomWallpaperFrequency.allCases) { frequency in
-                Button(frequency.rawValue) {
+                Button(strings.title(for: frequency)) {
                     selection = frequency
                 }
             }
         } label: {
             HStack {
-                Text(selection.rawValue)
+                Text(strings.title(for: selection))
                     .font(AppFont.lexend(12, weight: .bold))
                     .foregroundStyle(.white.opacity(0.88))
                     .lineLimit(1)
@@ -156,8 +163,11 @@ private struct LanguagePicker: View {
 
     var body: some View {
         Menu {
-            Button("简体中文") { selection = "简体中文" }
-            Button("English") { selection = "English" }
+            ForEach(AppLanguage.allCases) { language in
+                Button(language.rawValue) {
+                    selection = language.rawValue
+                }
+            }
         } label: {
             HStack(spacing: 8) {
                 Text(selection)

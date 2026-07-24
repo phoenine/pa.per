@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import CoreText
 import SwiftUI
 
@@ -7,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private var panel: NSPanel!
     private let model = WallpaperStore()
+    private var languageCancellable: AnyCancellable?
 
     override init() {
         super.init()
@@ -22,7 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let button = statusItem.button {
             button.image = StatusIcon.make()
             button.image?.isTemplate = false
-            button.toolTip = "打开 pa.per 壁纸"
+            button.toolTip = model.strings.openPaPer
             button.action = #selector(togglePopover(_:))
             button.target = self
             log("status item installed")
@@ -31,6 +33,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         createPanel()
+        languageCancellable = model.$language.dropFirst().sink { [weak self] _ in
+            Task { @MainActor in
+                self?.updateAppChromeLocalization()
+            }
+        }
     }
 
     @objc private func togglePopover(_ sender: AnyObject?) {
@@ -109,12 +116,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let appMenuItem = NSMenuItem()
         let appMenu = NSMenu()
 
-        appMenu.addItem(NSMenuItem(title: "显示 pa.per", action: #selector(showFromMenu(_:)), keyEquivalent: "0"))
+        appMenu.addItem(NSMenuItem(title: model.strings.showPaPer, action: #selector(showFromMenu(_:)), keyEquivalent: "0"))
         appMenu.addItem(.separator())
-        appMenu.addItem(NSMenuItem(title: "退出 pa.per", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        appMenu.addItem(NSMenuItem(title: model.strings.quit, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         appMenuItem.submenu = appMenu
         mainMenu.addItem(appMenuItem)
         NSApp.mainMenu = mainMenu
+    }
+
+    private func updateAppChromeLocalization() {
+        statusItem.button?.toolTip = model.strings.openPaPer
+        installMainMenu()
     }
 
     @objc private func showFromMenu(_ sender: AnyObject?) {

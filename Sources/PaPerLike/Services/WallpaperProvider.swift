@@ -1,21 +1,18 @@
 protocol WallpaperProvider {
     var source: WallpaperSource { get }
+    var supportsClientPageSize: Bool { get }
 
     func fetchWallpapers(
         section: AppSection,
         cursor: String?,
-        pageSize: Int
+        pageSize: Int?
     ) async throws -> WallpaperPage
-
-    func fetchRandomWallpapers(
-        excluding ids: [String],
-        count: Int,
-        orientation: WallpaperOrientation?
-    ) async throws -> [Wallpaper]
 
     func trackDownload(for wallpaper: Wallpaper) async
 }
 
 extension WallpaperProvider {
+    var supportsClientPageSize: Bool { true }
+
     func trackDownload(for wallpaper: Wallpaper) async {}
 }

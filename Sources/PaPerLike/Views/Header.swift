@@ -37,9 +37,9 @@ struct Header: View {
                     Text("pa.per")
                         .font(AppFont.lexend(31, weight: .black))
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("v5.3.1")
+                        Text(AppInfo.version)
                             .font(AppFont.lexend(9, weight: .bold))
-                        Text("20230322")
+                        Text(AppInfo.buildDate)
                             .font(AppFont.lexend(7, weight: .bold))
                     }
                     .foregroundStyle(Color.white.opacity(0.74))

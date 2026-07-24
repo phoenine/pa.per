@@ -3,6 +3,7 @@ import SwiftUI
 struct WallpaperTile: View {
     let wallpaper: Wallpaper
     let isHovered: Bool
+    let strings: AppStrings
     let setAllDesktops: () -> Void
     let setCurrentDesktop: () -> Void
     @State private var showingSetMenu = false
@@ -56,13 +57,13 @@ struct WallpaperTile: View {
             if isHovered || showingSetMenu {
                 if showingSetMenu {
                     VStack(spacing: 0) {
-                        WallpaperActionRow(title: "设为桌面", systemName: "display") {
+                        WallpaperActionRow(title: strings.setDesktop, systemName: "display") {
                             setAllDesktops()
                             showingSetMenu = false
                         }
                         Divider()
                             .background(Color.white.opacity(0.12))
-                        WallpaperActionRow(title: "设到当前桌面", systemName: "rectangle.on.rectangle") {
+                        WallpaperActionRow(title: strings.setCurrentDesktop, systemName: "rectangle.on.rectangle") {
                             setCurrentDesktop()
                             showingSetMenu = false
                         }
@@ -81,7 +82,7 @@ struct WallpaperTile: View {
                         HStack(spacing: 6) {
                             Image(systemName: "display")
                                 .font(.system(size: 13, weight: .semibold))
-                            Text("设为桌面")
+                            Text(strings.setDesktop)
                                 .font(AppFont.lexend(12, weight: .bold))
                             Image(systemName: "chevron.down")
                                 .font(.system(size: 8, weight: .heavy))
@@ -93,7 +94,7 @@ struct WallpaperTile: View {
                         .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
                     }
                     .buttonStyle(.plain)
-                    .help("设置壁纸")
+                    .help(strings.wallpaperHelp)
                 }
             }
         }
@@ -105,8 +106,8 @@ struct WallpaperTile: View {
             }
         }
         .contextMenu {
-            Button("设为桌面", action: setAllDesktops)
-            Button("设到当前桌面", action: setCurrentDesktop)
+            Button(strings.setDesktop, action: setAllDesktops)
+            Button(strings.setCurrentDesktop, action: setCurrentDesktop)
         }
     }
 }

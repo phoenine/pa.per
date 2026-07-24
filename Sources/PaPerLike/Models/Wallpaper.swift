@@ -5,7 +5,6 @@ enum WallpaperSource: String, Codable {
     case local
     case staticSample
     case customGraphQL
-    case customJSON
 }
 
 enum WallpaperOrientation: String, Codable {

@@ -2,6 +2,7 @@ import Foundation
 
 struct PaperGraphQLWallpaperProvider: WallpaperProvider {
     let source: WallpaperSource = .customGraphQL
+    let supportsClientPageSize = false
 
     private let endpoint = URL(string: "https://paper.nsns.in/graphql")!
     private let session: URLSession
@@ -10,7 +11,7 @@ struct PaperGraphQLWallpaperProvider: WallpaperProvider {
         self.session = session
     }
 
-    func fetchWallpapers(section: AppSection, cursor: String?, pageSize: Int) async throws -> WallpaperPage {
+    func fetchWallpapers(section: AppSection, cursor: String?, pageSize: Int?) async throws -> WallpaperPage {
         let response: GraphQLResponse<PhotosData> = try await request(
             query: Self.photosQuery,
             variables: PhotosVariables(listId: section.paperListID, after: cursor)
@@ -23,17 +24,6 @@ struct PaperGraphQLWallpaperProvider: WallpaperProvider {
             nextCursor: photos.after,
             hasMore: photos.after != nil
         )
-    }
-
-    func fetchRandomWallpapers(
-        excluding ids: [String],
-        count: Int,
-        orientation: WallpaperOrientation?
-    ) async throws -> [Wallpaper] {
-        let section: AppSection = orientation == .portrait ? .portrait : .discover
-        let page = try await fetchWallpapers(section: section, cursor: nil, pageSize: max(count * 3, count))
-        let excluded = Set(ids)
-        return Array(page.items.filter { !excluded.contains($0.id) }.shuffled().prefix(count))
     }
 
     private func request<T: Decodable, V: Encodable>(query: String, variables: V) async throws -> T {

@@ -6,7 +6,8 @@ struct WallpaperService {
     }
 
     func fetchWallpaperPage(section: AppSection, cursor: String?, pageSize: Int) async throws -> WallpaperPage {
-        try await provider.fetchWallpapers(section: section, cursor: cursor, pageSize: pageSize)
+        let providerPageSize = provider.supportsClientPageSize ? pageSize : nil
+        return try await provider.fetchWallpapers(section: section, cursor: cursor, pageSize: providerPageSize)
     }
 
     func fetchWallpapers(section: AppSection, pageSize: Int) async throws -> [Wallpaper] {

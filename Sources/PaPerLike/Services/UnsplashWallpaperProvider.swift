@@ -11,8 +11,9 @@ struct UnsplashWallpaperProvider: WallpaperProvider {
         self.session = session
     }
 
-    func fetchWallpapers(section: AppSection, cursor: String?, pageSize: Int) async throws -> WallpaperPage {
+    func fetchWallpapers(section: AppSection, cursor: String?, pageSize: Int?) async throws -> WallpaperPage {
         let page = Int(cursor ?? "1") ?? 1
+        let pageSize = pageSize ?? 30
 
         switch section {
         case .discover:
@@ -79,28 +80,6 @@ struct UnsplashWallpaperProvider: WallpaperProvider {
             nextCursor: remoteHasMore ? "\(currentPage)" : nil,
             hasMore: remoteHasMore
         )
-    }
-
-    func fetchRandomWallpapers(
-        excluding ids: [String],
-        count: Int,
-        orientation: WallpaperOrientation?
-    ) async throws -> [Wallpaper] {
-        var queryItems = [
-            URLQueryItem(name: "count", value: "\(count)")
-        ]
-
-        if orientation == .portrait {
-            queryItems.append(URLQueryItem(name: "orientation", value: "portrait"))
-        } else if orientation == .landscape {
-            queryItems.append(URLQueryItem(name: "orientation", value: "landscape"))
-        }
-
-        let photos: [UnsplashPhoto] = try await get(path: "/photos/random", queryItems: queryItems)
-        let excluded = Set(ids)
-        return photos
-            .filter { !excluded.contains($0.id) }
-            .map { $0.wallpaper(section: orientation == .portrait ? .portrait : .discover) }
     }
 
     func trackDownload(for wallpaper: Wallpaper) async {

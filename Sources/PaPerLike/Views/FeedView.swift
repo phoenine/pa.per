@@ -7,7 +7,7 @@ struct FeedView: View {
     var body: some View {
         VStack(spacing: 0) {
             FeedHeader(store: store)
-            SectionTabs(selection: $store.selectedSection)
+            SectionTabs(selection: $store.selectedSection, strings: store.strings)
             WallpaperList(wallpapers: store.visibleWallpapers, store: store, showsDiscoverRefresh: true)
                 .overlay {
                     SectionSwitchOverlay(isVisible: isSwitchingSection || store.isLoading(store.selectedSection))
@@ -43,14 +43,14 @@ struct FeedHeader: View {
                     store.screen = .library
                 }
             }
-            .help("我的壁纸")
+            .help(store.strings.myWallpapers)
 
             IconOnlyButton(systemName: "gearshape.fill") {
                 withAnimation(.interactiveSpring(response: 0.28, dampingFraction: 0.92)) {
                     store.screen = .settings
                 }
             }
-            .help("设置")
+            .help(store.strings.settings)
         }
         .padding(.horizontal, 20)
         .padding(.top, 14)
@@ -232,6 +232,7 @@ private struct RefreshButtonStyle: ButtonStyle {
 
 struct SectionTabs: View {
     @Binding var selection: AppSection
+    let strings: AppStrings
     @Namespace private var underlineNamespace
 
     var body: some View {
@@ -243,7 +244,7 @@ struct SectionTabs: View {
                     }
                 } label: {
                     VStack(spacing: 5) {
-                        Text(section.rawValue)
+                        Text(strings.title(for: section))
                             .font(AppFont.lexend(13, weight: .bold))
                             .foregroundStyle(selection == section ? Color.white.opacity(0.9) : Palette.muted)
                         ZStack {

@@ -80,7 +80,15 @@ struct ChevronRow<Content: View>: View {
             VStack(spacing: 9) {
                 HStack {
                     if let checked {
-                        CheckRow(title: title, isOn: checked)
+                        CheckRow(title: title, isOn: Binding(
+                            get: { checked.wrappedValue },
+                            set: { newValue in
+                                checked.wrappedValue = newValue
+                                withAnimation(.snappy(duration: 0.18)) {
+                                    expanded = newValue
+                                }
+                            }
+                        ))
                     } else {
                         Text(title)
                             .font(AppFont.lexend(13, weight: .bold))
@@ -103,6 +111,12 @@ struct ChevronRow<Content: View>: View {
                     content()
                         .transition(.opacity.combined(with: .move(edge: .top)))
                 }
+            }
+        }
+        .onChange(of: checked?.wrappedValue) { newValue in
+            guard let newValue else { return }
+            withAnimation(.snappy(duration: 0.18)) {
+                expanded = newValue
             }
         }
     }

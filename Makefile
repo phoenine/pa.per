@@ -1,4 +1,6 @@
 APP_NAME := pa.per
+APP_VERSION ?= 1.0.0
+BUILD_DATE ?= $(shell date +%Y%m%d)
 BUILD_DIR := .build
 APP_DIR := $(BUILD_DIR)/$(APP_NAME).app
 BIN_DIR := $(APP_DIR)/Contents/MacOS
@@ -12,6 +14,8 @@ SWIFT_SOURCES := $(shell find Sources/PaPerLike -name '*.swift' | sort)
 build:
 	mkdir -p "$(BIN_DIR)" "$(RES_DIR)"
 	cp Info.plist "$(APP_DIR)/Contents/Info.plist"
+	/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $(APP_VERSION)" "$(APP_DIR)/Contents/Info.plist"
+	/usr/libexec/PlistBuddy -c "Set :PaPerBuildDate $(BUILD_DATE)" "$(APP_DIR)/Contents/Info.plist"
 	cp Assets/AppIcon.icns "$(RES_DIR)/AppIcon.icns"
 	mkdir -p "$(RES_DIR)/Fonts"
 	cp Assets/Fonts/Lexend-Regular.ttf "$(RES_DIR)/Fonts/Lexend-Regular.ttf"

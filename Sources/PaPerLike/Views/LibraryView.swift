@@ -5,7 +5,7 @@ struct LibraryView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Header(store: store, title: "我的壁纸", showsBack: true, trailingSystemImage: "folder") {
+            Header(store: store, title: store.strings.myWallpapers, showsBack: true, trailingSystemImage: "folder") {
                 store.importLocalWallpapers()
             }
 

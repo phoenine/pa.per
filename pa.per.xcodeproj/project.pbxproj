@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		010000000000000000000101 /* AppConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000001 /* AppConstants.swift */; };
 		010000000000000000000102 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000002 /* AppDelegate.swift */; };
+		01000000000000000000011C /* AppStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01000000000000000000001F /* AppStrings.swift */; };
 		010000000000000000000103 /* FloatingPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000003 /* FloatingPanel.swift */; };
 		010000000000000000000104 /* PaPerLikeMain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000004 /* PaPerLikeMain.swift */; };
 		010000000000000000000105 /* StatusIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010000000000000000000005 /* StatusIcon.swift */; };
@@ -53,6 +54,7 @@
 /* Begin PBXFileReference section */
 		010000000000000000000001 /* AppConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConstants.swift; sourceTree = "<group>"; };
 		010000000000000000000002 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		01000000000000000000001F /* AppStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStrings.swift; sourceTree = "<group>"; };
 		010000000000000000000003 /* FloatingPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingPanel.swift; sourceTree = "<group>"; };
 		010000000000000000000004 /* PaPerLikeMain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaPerLikeMain.swift; sourceTree = "<group>"; };
 		010000000000000000000005 /* StatusIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusIcon.swift; sourceTree = "<group>"; };
@@ -122,6 +124,7 @@
 			children = (
 				010000000000000000000001 /* AppConstants.swift */,
 				010000000000000000000002 /* AppDelegate.swift */,
+				01000000000000000000001F /* AppStrings.swift */,
 				010000000000000000000003 /* FloatingPanel.swift */,
 				010000000000000000000004 /* PaPerLikeMain.swift */,
 				010000000000000000000005 /* StatusIcon.swift */,
@@ -307,6 +310,7 @@
 			files = (
 				010000000000000000000101 /* AppConstants.swift in Sources */,
 				010000000000000000000102 /* AppDelegate.swift in Sources */,
+				01000000000000000000011C /* AppStrings.swift in Sources */,
 				010000000000000000000103 /* FloatingPanel.swift in Sources */,
 				010000000000000000000104 /* PaPerLikeMain.swift in Sources */,
 				010000000000000000000105 /* StatusIcon.swift in Sources */,

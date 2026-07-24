@@ -21,6 +21,7 @@ struct WallpaperList: View {
                         WallpaperTile(
                             wallpaper: wallpaper,
                             isHovered: hoveredWallpaperID == wallpaper.id,
+                            strings: store.strings,
                             setAllDesktops: { store.setDesktopImage(wallpaper, allDesktops: true) },
                             setCurrentDesktop: { store.setDesktopImage(wallpaper, allDesktops: false) }
                         )
@@ -63,7 +64,7 @@ struct WallpaperList: View {
                         }
                         store.refreshSelectedSectionWallpapers()
                     }
-                    .help("刷新当前")
+                    .help(store.strings.refreshCurrent)
                     .padding(.leading, 10)
                     .padding(.bottom, 10)
                 }
