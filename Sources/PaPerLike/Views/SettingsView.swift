@@ -108,6 +108,9 @@ struct SettingsView: View {
                 .padding(.bottom, 14)
             }
             .scrollIndicators(.hidden)
+            .frame(width: AppMetrics.panelWidth + AppMetrics.hiddenScrollerWidth, alignment: .leading)
+            .frame(width: AppMetrics.panelWidth, alignment: .leading)
+            .clipped()
         }
     }
 }

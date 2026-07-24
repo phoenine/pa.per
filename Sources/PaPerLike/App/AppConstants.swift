@@ -6,6 +6,7 @@ enum AppMetrics {
     static let panelHeight: CGFloat = 642
     static let panelSize = NSSize(width: panelWidth, height: panelHeight)
     static let cornerRadius: CGFloat = 10
+    static let hiddenScrollerWidth: CGFloat = 18
 }
 
 enum Palette {

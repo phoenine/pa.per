@@ -28,7 +28,9 @@ struct WallpaperList: View {
             .frame(width: AppMetrics.panelWidth)
         }
         .scrollIndicators(.hidden)
-        .frame(width: AppMetrics.panelWidth)
+        .frame(width: AppMetrics.panelWidth + AppMetrics.hiddenScrollerWidth, alignment: .leading)
+        .frame(width: AppMetrics.panelWidth, alignment: .leading)
+        .clipped()
         .overlay(alignment: .bottom) {
             if !store.statusText.isEmpty {
                 Text(store.statusText)
