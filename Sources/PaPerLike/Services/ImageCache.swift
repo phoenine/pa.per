@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 
 struct ImageCache {
@@ -23,6 +24,16 @@ struct ImageCache {
         if FileManager.default.fileExists(atPath: targetURL.path) {
             try FileManager.default.removeItem(at: targetURL)
         }
+
+        if wallpaper.source == .customGraphQL,
+           let image = NSImage(contentsOf: downloadURL),
+           let tiffData = image.tiffRepresentation,
+           let bitmap = NSBitmapImageRep(data: tiffData),
+           let jpegData = bitmap.representation(using: .jpeg, properties: [.compressionFactor: 0.92]) {
+            try jpegData.write(to: targetURL)
+            return targetURL
+        }
+
         try FileManager.default.moveItem(at: downloadURL, to: targetURL)
         return targetURL
     }
