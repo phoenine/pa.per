@@ -47,20 +47,87 @@ struct FeedHeader: View {
 struct RefreshButton: View {
     let isLoading: Bool
     let action: () -> Void
-    @State private var rotation: Double = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var refreshCount = 0
 
     var body: some View {
-        IconOnlyButton(systemName: "arrow.clockwise", action: action)
-            .rotationEffect(.degrees(rotation))
-            .onChange(of: isLoading) { newValue in
-                if newValue {
-                    withAnimation(.linear(duration: 0.7).repeatForever(autoreverses: false)) {
-                        rotation = 360
-                    }
-                } else {
-                    rotation = 0
-                }
+        Button {
+            guard !isLoading else { return }
+            refreshCount += 1
+            action()
+        } label: {
+            RefreshGlyph(
+                isLoading: isLoading,
+                reduceMotion: reduceMotion,
+                refreshCount: refreshCount
+            )
+        }
+        .buttonStyle(RefreshButtonStyle(isLoading: isLoading))
+        .disabled(isLoading)
+    }
+}
+
+private struct RefreshGlyph: View {
+    let isLoading: Bool
+    let reduceMotion: Bool
+    let refreshCount: Int
+
+    @ViewBuilder
+    var body: some View {
+        if isLoading && !reduceMotion {
+            TimelineView(.animation) { timeline in
+                refreshImage(rotation: loadingRotation(at: timeline.date))
             }
+        } else {
+            refreshImage(rotation: Double(refreshCount) * (reduceMotion ? 45 : 180))
+        }
+    }
+
+    private func refreshImage(rotation: Double) -> some View {
+        Image(systemName: "arrow.clockwise")
+            .font(.system(size: 14, weight: .bold))
+            .symbolRenderingMode(.hierarchical)
+            .foregroundStyle(Color.white.opacity(isLoading ? 0.95 : 0.72))
+            .rotationEffect(.degrees(rotation))
+            .scaleEffect(isLoading ? 0.94 : 1)
+            .animation(.snappy(duration: 0.16), value: isLoading)
+            .animation(.snappy(duration: 0.22), value: refreshCount)
+            .frame(width: 28, height: 28)
+    }
+
+    private func loadingRotation(at date: Date) -> Double {
+        (date.timeIntervalSinceReferenceDate * 420).truncatingRemainder(dividingBy: 360)
+    }
+}
+
+private struct RefreshButtonStyle: ButtonStyle {
+    let isLoading: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background {
+                Circle()
+                    .fill(Color.white.opacity(backgroundOpacity(isPressed: configuration.isPressed)))
+                    .overlay {
+                        Circle()
+                            .strokeBorder(Color.white.opacity(isLoading ? 0.24 : 0.14), lineWidth: 1)
+                    }
+            }
+            .shadow(color: .black.opacity(isLoading ? 0.18 : 0.08), radius: 7, x: 0, y: 3)
+            .scaleEffect(configuration.isPressed ? 0.94 : 1)
+            .opacity(isLoading ? 0.95 : 1)
+            .animation(.snappy(duration: 0.14), value: configuration.isPressed)
+            .animation(.easeOut(duration: 0.18), value: isLoading)
+    }
+
+    private func backgroundOpacity(isPressed: Bool) -> Double {
+        if isPressed {
+            return 0.24
+        }
+        if isLoading {
+            return 0.19
+        }
+        return 0.11
     }
 }
 
