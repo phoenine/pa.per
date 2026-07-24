@@ -3,6 +3,7 @@ import SwiftUI
 struct WallpaperList: View {
     let wallpapers: [Wallpaper]
     @ObservedObject var store: WallpaperStore
+    var showsDiscoverRefresh = false
     @State private var hoveredWallpaperID: Wallpaper.ID?
 
     var body: some View {
@@ -41,6 +42,16 @@ struct WallpaperList: View {
                     .background(.black.opacity(0.72))
                     .clipShape(Capsule())
                     .padding(.bottom, 10)
+            }
+        }
+        .overlay(alignment: .bottomLeading) {
+            if showsDiscoverRefresh && store.selectedSection == .discover {
+                RefreshButton(isLoading: store.isDiscoverLoading) {
+                    store.refreshDiscoverWallpapers()
+                }
+                .help("刷新发现")
+                .padding(.leading, 12)
+                .padding(.bottom, 12)
             }
         }
     }

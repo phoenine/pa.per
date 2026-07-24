@@ -7,11 +7,28 @@ struct IconOnlyButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(Color.white.opacity(0.58))
-                .frame(width: 24, height: 24)
+                .font(.system(size: 15, weight: .semibold))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(Color.white.opacity(0.66))
+                .frame(width: 26, height: 26)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(IconOnlyButtonStyle())
+    }
+}
+
+private struct IconOnlyButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background {
+                Circle()
+                    .fill(Color.white.opacity(configuration.isPressed ? 0.16 : 0.08))
+                    .overlay {
+                        Circle()
+                            .strokeBorder(Color.white.opacity(configuration.isPressed ? 0.2 : 0.1), lineWidth: 1)
+                    }
+            }
+            .scaleEffect(configuration.isPressed ? 0.94 : 1)
+            .animation(.snappy(duration: 0.14), value: configuration.isPressed)
     }
 }
 
