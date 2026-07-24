@@ -16,19 +16,19 @@ struct FeedHeader: View {
     @ObservedObject var store: WallpaperStore
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 12) {
             Text("pap.er")
                 .font(AppFont.lexend(34, weight: .black))
-                .foregroundStyle(Color.black.opacity(0.62))
+                .foregroundStyle(Color.black.opacity(0.64))
 
             Spacer()
 
-            IconOnlyButton(systemName: "rectangle.stack.fill") {
+            IconOnlyButton(systemName: "circle.grid.3x3.fill") {
                 store.screen = .library
             }
             .help("我的壁纸")
 
-            IconOnlyButton(systemName: "slider.horizontal.3") {
+            IconOnlyButton(systemName: "gearshape.fill") {
                 store.screen = .settings
             }
             .help("设置")
@@ -80,14 +80,14 @@ private struct RefreshGlyph: View {
 
     private func refreshImage(rotation: Double) -> some View {
         Image(systemName: "arrow.clockwise")
-            .font(.system(size: 13, weight: .bold))
+            .font(.system(size: 12, weight: .bold))
             .symbolRenderingMode(.hierarchical)
-            .foregroundStyle(Color.white.opacity(isLoading ? 0.95 : 0.72))
+            .foregroundStyle(Color.white.opacity(isLoading ? 0.95 : 0.86))
             .rotationEffect(.degrees(rotation))
             .scaleEffect(isLoading ? 0.94 : 1)
             .animation(.snappy(duration: 0.16), value: isLoading)
             .animation(.snappy(duration: 0.22), value: refreshCount)
-            .frame(width: 34, height: 34)
+            .frame(width: 30, height: 30)
     }
 
     private func loadingRotation(at date: Date) -> Double {
@@ -102,14 +102,23 @@ private struct RefreshButtonStyle: ButtonStyle {
         configuration.label
             .background {
                 Circle()
-                    .fill(.ultraThinMaterial)
+                    .fill(Color.black.opacity(configuration.isPressed ? 0.92 : 0.82))
                     .overlay {
                         Circle()
-                            .fill(Color.black.opacity(backgroundOpacity(isPressed: configuration.isPressed)))
+                            .fill(
+                                LinearGradient(
+                                    colors: [
+                                        Color.white.opacity(configuration.isPressed ? 0.08 : 0.16),
+                                        Color.clear
+                                    ],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
                     }
                     .overlay {
                         Circle()
-                            .strokeBorder(Color.white.opacity(isLoading ? 0.38 : 0.2), lineWidth: 1)
+                            .strokeBorder(Color.white.opacity(isLoading ? 0.34 : 0.16), lineWidth: 1)
                     }
                     .overlay {
                         if isLoading {
@@ -117,33 +126,30 @@ private struct RefreshButtonStyle: ButtonStyle {
                                 .trim(from: 0.08, to: 0.72)
                                 .stroke(
                                     Color.white.opacity(0.78),
-                                    style: StrokeStyle(lineWidth: 1.5, lineCap: .round)
+                                    style: StrokeStyle(lineWidth: 1.35, lineCap: .round)
                                 )
                                 .rotationEffect(.degrees(-72))
-                                .padding(4)
+                                .padding(3.5)
                                 .transition(.opacity)
                         } else {
-                            Circle()
-                                .strokeBorder(Color.white.opacity(0.08), lineWidth: 0.5)
-                                .padding(5)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Circle()
+                                    .fill(.white.opacity(0.9))
+                                    .frame(width: 3.5, height: 3.5)
+                                Circle()
+                                    .fill(.white.opacity(0.55))
+                                    .frame(width: 2.5, height: 2.5)
+                            }
+                            .offset(x: -5.5, y: -4)
+                            .allowsHitTesting(false)
                         }
                     }
             }
-            .shadow(color: .black.opacity(isLoading ? 0.28 : 0.18), radius: 11, x: 0, y: 5)
+            .shadow(color: .black.opacity(isLoading ? 0.36 : 0.28), radius: 7, x: 0, y: 3)
             .scaleEffect(configuration.isPressed ? 0.94 : 1)
             .opacity(isLoading ? 0.95 : 1)
             .animation(.snappy(duration: 0.14), value: configuration.isPressed)
             .animation(.easeOut(duration: 0.18), value: isLoading)
-    }
-
-    private func backgroundOpacity(isPressed: Bool) -> Double {
-        if isPressed {
-            return 0.24
-        }
-        if isLoading {
-            return 0.19
-        }
-        return 0.11
     }
 }
 

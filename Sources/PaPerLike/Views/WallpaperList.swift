@@ -50,8 +50,8 @@ struct WallpaperList: View {
                     store.refreshDiscoverWallpapers()
                 }
                 .help("刷新发现")
-                .padding(.leading, 12)
-                .padding(.bottom, 12)
+                .padding(.leading, 10)
+                .padding(.bottom, 10)
             }
         }
     }

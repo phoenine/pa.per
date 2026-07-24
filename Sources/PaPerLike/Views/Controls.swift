@@ -7,10 +7,10 @@ struct IconOnlyButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: 14, weight: .semibold))
                 .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(Color.white.opacity(0.66))
-                .frame(width: 26, height: 26)
+                .foregroundStyle(Color.white.opacity(0.58))
+                .frame(width: 25, height: 25)
         }
         .buttonStyle(IconOnlyButtonStyle())
     }
@@ -21,13 +21,9 @@ private struct IconOnlyButtonStyle: ButtonStyle {
         configuration.label
             .background {
                 Circle()
-                    .fill(Color.white.opacity(configuration.isPressed ? 0.16 : 0.08))
-                    .overlay {
-                        Circle()
-                            .strokeBorder(Color.white.opacity(configuration.isPressed ? 0.2 : 0.1), lineWidth: 1)
-                    }
+                    .fill(Color.white.opacity(configuration.isPressed ? 0.12 : 0))
             }
-            .scaleEffect(configuration.isPressed ? 0.94 : 1)
+            .scaleEffect(configuration.isPressed ? 0.92 : 1)
             .animation(.snappy(duration: 0.14), value: configuration.isPressed)
     }
 }
@@ -39,8 +35,8 @@ struct SoftButtonStyle: ButtonStyle {
             .foregroundStyle(.white.opacity(0.86))
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .background(Color.white.opacity(configuration.isPressed ? 0.22 : 0.16))
-            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+            .background(Color.white.opacity(configuration.isPressed ? 0.26 : 0.18))
+            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
     }
 }
 
@@ -55,7 +51,7 @@ struct CheckRow: View {
             HStack(spacing: 9) {
                 RoundedRectangle(cornerRadius: 4)
                     .fill(isOn ? Palette.blue : Color.white.opacity(0.16))
-                    .frame(width: 15, height: 15)
+                    .frame(width: 14, height: 14)
                     .overlay {
                         if isOn {
                             Image(systemName: "checkmark")
@@ -81,7 +77,7 @@ struct ChevronRow<Content: View>: View {
 
     var body: some View {
         SettingsCard {
-            VStack(spacing: 10) {
+            VStack(spacing: 9) {
                 HStack {
                     if let checked {
                         CheckRow(title: title, isOn: checked)
@@ -99,7 +95,7 @@ struct ChevronRow<Content: View>: View {
                         Image(systemName: expanded ? "chevron.up" : "chevron.down")
                             .font(.system(size: 11, weight: .bold))
                             .foregroundStyle(Color.white.opacity(0.42))
-                            .frame(width: 22, height: 18)
+                            .frame(width: 20, height: 18)
                     }
                     .buttonStyle(.plain)
                 }
@@ -116,14 +112,15 @@ struct SettingsCard<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 9) {
             content()
         }
         .font(AppFont.lexend(14, weight: .semibold))
         .foregroundStyle(.white.opacity(0.9))
-        .padding(12)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 11)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(red: 0.18, green: 0.2, blue: 0.27))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .background(Palette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }

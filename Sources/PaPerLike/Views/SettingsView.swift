@@ -11,7 +11,7 @@ struct SettingsView: View {
             Header(store: store, title: "pap.er", showsBack: true, trailingSystemImage: nil, action: {})
 
             ScrollView(.vertical, showsIndicators: false) {
-                VStack(spacing: 10) {
+                VStack(spacing: 9) {
                     ChevronRow(title: "隐藏刘海屏", checked: $store.hideLiuHaiScreen, expanded: $notchExpanded) {
                         Divider().background(Color.white.opacity(0.12))
                         CheckRow(title: "只在 MacBook 内置屏幕使用", isOn: $store.builtInScreenOnly)
@@ -89,27 +89,30 @@ struct SettingsView: View {
                         store.screen = .feed
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 16)
-
-                    Spacer(minLength: 28)
-
-                    HStack {
-                        Button("退出 pa.per") { NSApp.terminate(nil) }
-                        Spacer()
-                        Button("关于我们") { store.statusText = "pa.per like 0.1.0" }
-                    }
-                    .buttonStyle(.plain)
                     .font(AppFont.lexend(13, weight: .bold))
-                    .foregroundStyle(Color.white.opacity(0.65))
+                    .foregroundStyle(Color.white.opacity(0.18))
+                    .padding(.top, 14)
+                    .padding(.bottom, 52)
                 }
                 .padding(.horizontal, 14)
-                .padding(.bottom, 14)
+                .padding(.bottom, 8)
             }
             .scrollIndicators(.hidden)
             .frame(width: AppMetrics.panelWidth + AppMetrics.hiddenScrollerWidth, alignment: .leading)
             .frame(width: AppMetrics.panelWidth, alignment: .leading)
             .clipped()
+
+            HStack {
+                Button("退出 pa.per") { NSApp.terminate(nil) }
+                Spacer()
+                Button("关于我们") { store.statusText = "pa.per like 0.1.0" }
+            }
+            .buttonStyle(.plain)
+            .font(AppFont.lexend(13, weight: .bold))
+            .foregroundStyle(Color.white.opacity(0.62))
+            .padding(.horizontal, 18)
+            .frame(height: 46)
+            .background(Color.black.opacity(0.14))
         }
     }
 }

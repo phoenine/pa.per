@@ -15,8 +15,15 @@ struct Header: View {
                 }
             } label: {
                 Image(systemName: showsBack ? "chevron.left" : "photo.on.rectangle")
-                    .font(.system(size: 21, weight: .semibold))
-                    .frame(width: 30, height: 30)
+                    .font(.system(size: showsBack ? 11 : 18, weight: .bold))
+                    .foregroundStyle(Color.white.opacity(showsBack ? 0.62 : 0.5))
+                    .frame(width: 22, height: 22)
+                    .background {
+                        if showsBack {
+                            Circle()
+                                .strokeBorder(Color.white.opacity(0.48), lineWidth: 1.6)
+                        }
+                    }
             }
             .buttonStyle(.plain)
             .opacity(showsBack ? 1 : 0)
@@ -26,7 +33,7 @@ struct Header: View {
             if title == "pap.er" {
                 HStack(alignment: .lastTextBaseline, spacing: 8) {
                     Text("pap.er")
-                        .font(AppFont.lexend(30, weight: .black))
+                        .font(AppFont.lexend(31, weight: .black))
                     VStack(alignment: .leading, spacing: 0) {
                         Text("v5.3.1")
                             .font(AppFont.lexend(9, weight: .bold))
@@ -50,7 +57,7 @@ struct Header: View {
         }
         .foregroundStyle(Palette.text)
         .padding(.horizontal, 14)
-        .padding(.top, title == "pap.er" ? 16 : 12)
-        .padding(.bottom, title == "pap.er" ? 14 : 12)
+        .padding(.top, title == "pap.er" ? 15 : 12)
+        .padding(.bottom, title == "pap.er" ? 13 : 12)
     }
 }
