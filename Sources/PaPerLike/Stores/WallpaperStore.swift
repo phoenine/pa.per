@@ -148,7 +148,13 @@ final class WallpaperStore: ObservableObject {
                 let fileURL = try await ImageCache(storageFolder: storageFolder).materialize(wallpaper)
                 await wallpaperService.trackDownload(for: wallpaper)
                 let shouldSyncAll = allDesktops ?? syncAllDesktops
-                try desktopManager.setDesktopImage(fileURL, syncAllDesktops: shouldSyncAll)
+                try desktopManager.setDesktopImage(
+                    fileURL,
+                    storageFolder: storageFolder,
+                    syncAllDesktops: shouldSyncAll,
+                    hideNotch: hideLiuHaiScreen,
+                    builtInScreenOnly: builtInScreenOnly
+                )
                 reloadStorageWallpapers()
                 refreshStorageUsage()
                 statusText = shouldSyncAll ? "已设置为桌面" : "已设置当前桌面"

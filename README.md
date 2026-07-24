@@ -48,6 +48,23 @@ The CI artifact is uploaded as:
 pa.per-dmg
 ```
 
+## Release
+
+Create and push a version tag to publish a GitHub Release with the DMG attached:
+
+```sh
+git tag v0.1.12
+git push origin v0.1.12
+```
+
+The release workflow builds `.build/pa.per.dmg` and uploads it to the GitHub Release page. It does not publish to GitHub Packages.
+
+Workflow file:
+
+```text
+.github/workflows/release-dmg.yml
+```
+
 ## Run
 
 ```sh
