@@ -19,6 +19,6 @@ enum Palette {
 
 enum AppFont {
     static func lexend(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        .custom("Lexend", size: size).weight(weight)
+        .custom("Lexend", size: max(size - 1, 1)).weight(weight)
     }
 }

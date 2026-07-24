@@ -5,8 +5,12 @@ struct WallpaperService {
         self.provider = provider
     }
 
+    func fetchWallpaperPage(section: AppSection, cursor: String?, pageSize: Int) async throws -> WallpaperPage {
+        try await provider.fetchWallpapers(section: section, cursor: cursor, pageSize: pageSize)
+    }
+
     func fetchWallpapers(section: AppSection, pageSize: Int) async throws -> [Wallpaper] {
-        try await provider.fetchWallpapers(section: section, cursor: nil, pageSize: pageSize).items
+        try await fetchWallpaperPage(section: section, cursor: nil, pageSize: pageSize).items
     }
 
     func trackDownload(for wallpaper: Wallpaper) async {

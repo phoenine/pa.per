@@ -214,6 +214,7 @@
 				010000000000000000000700 /* Sources */,
 				010000000000000000000400 /* Frameworks */,
 				010000000000000000000800 /* Resources */,
+				010000000000000000000301 /* Copy Local Config */,
 				010000000000000000000300 /* Fonts */,
 			);
 			buildRules = (
@@ -268,6 +269,30 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		010000000000000000000301 /* Copy Local Config */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/Config/Unsplash.local.json",
+			);
+			name = "Copy Local Config";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Unsplash.local.json",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ -f \"${SRCROOT}/Config/Unsplash.local.json\" ]; then\n  cp \"${SRCROOT}/Config/Unsplash.local.json\" \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Unsplash.local.json\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		010000000000000000000700 /* Sources */ = {

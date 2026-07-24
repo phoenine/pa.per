@@ -17,10 +17,13 @@ final class WallpaperStore: ObservableObject {
     @Published var language = "简体中文"
     @Published var storageFolder = WallpaperStore.defaultStorageFolder
     @Published var statusText = ""
+    @Published var isDiscoverLoading = false
 
     private let wallpaperService: WallpaperService
     private let desktopManager: DesktopWallpaperManager
-    private let discoverPageSize = 5
+    private let discoverPageSize = 10
+    private var discoverNextCursor: String?
+    private var discoverHasMore = true
 
     enum Screen {
         case feed
@@ -35,7 +38,7 @@ final class WallpaperStore: ObservableObject {
         self.wallpaperService = wallpaperService
         self.desktopManager = desktopManager
         Task {
-            await loadInitialWallpapers()
+            await reloadDiscoverWallpapers()
         }
     }
 
@@ -92,21 +95,92 @@ final class WallpaperStore: ObservableObject {
         }
     }
 
-    private func loadInitialWallpapers() async {
+    func refreshDiscoverWallpapers() {
+        Task {
+            await reloadDiscoverWallpapers()
+        }
+    }
+
+    func loadMoreDiscoverWallpapersIfNeeded(current wallpaper: Wallpaper) {
+        guard selectedSection == .discover,
+              wallpaperService.provider.source == .unsplash,
+              discoverHasMore,
+              !isDiscoverLoading else {
+            return
+        }
+
+        let discoverWallpapers = wallpapers.filter { $0.section == .discover }
+        guard let index = discoverWallpapers.firstIndex(where: { $0.id == wallpaper.id }),
+              index >= 7 else {
+            return
+        }
+
+        Task {
+            await loadNextDiscoverPage()
+        }
+    }
+
+    private func reloadDiscoverWallpapers() async {
         guard wallpaperService.provider.source == .unsplash else { return }
+        guard !isDiscoverLoading else { return }
 
         do {
-            let loaded = try await wallpaperService.fetchWallpapers(
+            isDiscoverLoading = true
+            discoverNextCursor = nil
+            discoverHasMore = true
+            let page = try await wallpaperService.fetchWallpaperPage(
                 section: .discover,
+                cursor: nil,
                 pageSize: discoverPageSize
             )
 
-            if !loaded.isEmpty {
-                wallpapers = loaded + StaticSampleProvider.feedSamples.filter { $0.section != .discover }
+            if !page.items.isEmpty {
+                replaceDiscoverWallpapers(with: page.items, appending: false)
+                discoverNextCursor = page.nextCursor
+                discoverHasMore = page.hasMore
                 statusText = "已加载 Unsplash 发现壁纸"
             }
         } catch {
             statusText = "Unsplash 加载失败，已使用本地样例"
         }
+
+        isDiscoverLoading = false
+    }
+
+    private func loadNextDiscoverPage() async {
+        guard let cursor = discoverNextCursor,
+              wallpaperService.provider.source == .unsplash,
+              !isDiscoverLoading else {
+            return
+        }
+
+        do {
+            isDiscoverLoading = true
+            let page = try await wallpaperService.fetchWallpaperPage(
+                section: .discover,
+                cursor: cursor,
+                pageSize: discoverPageSize
+            )
+
+            if !page.items.isEmpty {
+                replaceDiscoverWallpapers(with: page.items, appending: true)
+                discoverNextCursor = page.nextCursor
+                discoverHasMore = page.hasMore
+            } else {
+                discoverHasMore = false
+            }
+        } catch {
+            statusText = "加载更多失败：\(error.localizedDescription)"
+        }
+
+        isDiscoverLoading = false
+    }
+
+    private func replaceDiscoverWallpapers(with discoverItems: [Wallpaper], appending: Bool) {
+        let nonDiscover = wallpapers.filter { $0.section != .discover }
+        let existingDiscover = appending ? wallpapers.filter { $0.section == .discover } : []
+        let existingIDs = Set(existingDiscover.map(\.id))
+        let deduplicatedItems = discoverItems.filter { !existingIDs.contains($0.id) }
+        wallpapers = existingDiscover + deduplicatedItems + nonDiscover
     }
 }

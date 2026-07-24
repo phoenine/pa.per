@@ -23,6 +23,11 @@ struct FeedHeader: View {
 
             Spacer()
 
+            RefreshButton(isLoading: store.isDiscoverLoading) {
+                store.refreshDiscoverWallpapers()
+            }
+            .help("刷新发现")
+
             IconOnlyButton(systemName: "circle.grid.3x3.fill") {
                 store.screen = .library
             }
@@ -36,6 +41,26 @@ struct FeedHeader: View {
         .padding(.horizontal, 20)
         .padding(.top, 14)
         .padding(.bottom, 10)
+    }
+}
+
+struct RefreshButton: View {
+    let isLoading: Bool
+    let action: () -> Void
+    @State private var rotation: Double = 0
+
+    var body: some View {
+        IconOnlyButton(systemName: "arrow.clockwise", action: action)
+            .rotationEffect(.degrees(rotation))
+            .onChange(of: isLoading) { newValue in
+                if newValue {
+                    withAnimation(.linear(duration: 0.7).repeatForever(autoreverses: false)) {
+                        rotation = 360
+                    }
+                } else {
+                    rotation = 0
+                }
+            }
     }
 }
 

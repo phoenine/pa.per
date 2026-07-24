@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 
 struct WallpaperList: View {
@@ -6,7 +5,7 @@ struct WallpaperList: View {
     @ObservedObject var store: WallpaperStore
 
     var body: some View {
-        NoScrollerScrollView {
+        ScrollView(.vertical, showsIndicators: false) {
             LazyVStack(spacing: 0) {
                 ForEach(wallpapers) { wallpaper in
                     WallpaperTile(
@@ -14,10 +13,14 @@ struct WallpaperList: View {
                         setAllDesktops: { store.setDesktopImage(wallpaper, allDesktops: true) },
                         setCurrentDesktop: { store.setDesktopImage(wallpaper, allDesktops: false) }
                     )
+                    .onAppear {
+                        store.loadMoreDiscoverWallpapersIfNeeded(current: wallpaper)
+                    }
                 }
             }
             .frame(width: AppMetrics.panelWidth)
         }
+        .scrollIndicators(.hidden)
         .frame(width: AppMetrics.panelWidth)
         .overlay(alignment: .bottom) {
             if !store.statusText.isEmpty {
@@ -31,45 +34,5 @@ struct WallpaperList: View {
                     .padding(.bottom, 10)
             }
         }
-    }
-}
-
-struct NoScrollerScrollView<Content: View>: NSViewRepresentable {
-    let content: Content
-
-    init(@ViewBuilder content: () -> Content) {
-        self.content = content()
-    }
-
-    func makeNSView(context: Context) -> NSScrollView {
-        let scrollView = NSScrollView()
-        scrollView.drawsBackground = false
-        scrollView.hasVerticalScroller = false
-        scrollView.hasHorizontalScroller = false
-        scrollView.autohidesScrollers = true
-        scrollView.scrollerStyle = .overlay
-        scrollView.borderType = .noBorder
-        scrollView.contentInsets = NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
-        scrollView.automaticallyAdjustsContentInsets = false
-
-        let hostingView = NSHostingView(rootView: content)
-        hostingView.translatesAutoresizingMaskIntoConstraints = false
-        hostingView.frame = NSRect(x: 0, y: 0, width: AppMetrics.panelWidth, height: 1)
-        scrollView.documentView = hostingView
-
-        NSLayoutConstraint.activate([
-            hostingView.widthAnchor.constraint(equalToConstant: AppMetrics.panelWidth)
-        ])
-
-        return scrollView
-    }
-
-    func updateNSView(_ scrollView: NSScrollView, context: Context) {
-        guard let hostingView = scrollView.documentView as? NSHostingView<Content> else { return }
-        hostingView.rootView = content
-        scrollView.hasVerticalScroller = false
-        scrollView.hasHorizontalScroller = false
-        scrollView.contentInsets = NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
-        scrollView.scrollerInsets = NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
     }
 }
